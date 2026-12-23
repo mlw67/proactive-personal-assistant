@@ -26,4 +26,4 @@ Both run with plain Node 22+ and no install. If you change the browser layout or
 - Keep the assistant session guide short; long instructions belong in docs, not every model request.
 - Explain why a rule exists in comments; avoid comments that merely restate code.
 
-By contributing you agree that your contribution is licensed under the repository's MIT licence. Original artwork contributions are covered by the same licence unless explicitly stated otherwise.
+By contributing you agree that your contribution is licensed under the repository's MPL-2.0 licence. Original artwork contributions are covered by the same licence unless explicitly stated otherwise. Modified files of Covered Software are distributed under MPL-2.0; new independent files may carry other compatible terms without restricting rights in Covered Software.

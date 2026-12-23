@@ -1,6 +1,13 @@
 # 验证记录
 
-日期：2026-12-23。对象：`dsh-proactive-personal-assistant@1.0.0`。
+日期：2026-12-23。当前对象：`dsh-proactive-personal-assistant@1.0.1`（下文的 DSH 与 UI 实测在 1.0.0 上完成；1.0.1 的变更只涉及许可证、版本号、代码文件头与测试/文档，并已重跑全部本地检查）。
+
+## 1.0.1：MPL-2.0 协议变更后的回归
+
+- 从 GitHub 公开仓库重新 `git clone` 1.0.0，直接执行 `npm test` 与 `npm run check`：**15/15 通过，包检查通过**；公开 GitHub Actions 的 `v1.0.0` 提交检查也为 `success`。
+- 将 `package.json` 与 `client.js` 的版本升至 `1.0.1`，许可证字段改为 SPDX `MPL-2.0`，`LICENSE` 替换为 Mozilla 官方完整 MPL-2.0 文本，并在代码文件头、README、贡献指南和包检查中加入 MPL 声明与回归检查。
+- 再次执行 `node --check`（Host/Client 源码）、`python -m py_compile`、`npm test`（15/15）与 `npm run check`：全部通过。
+- 此版本不改变运行时任务/提醒/自动推进/UI 逻辑；未发现需要修复的功能缺陷。CI 已调整为仅在 `main` 分支 push 与 pull request 时触发，避免打 tag 时重复跑同一提交。
 
 ## 自动化检查
 

@@ -1,4 +1,8 @@
 # -*- coding: utf-8 -*-
+
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
 """小芽 — the optional desktop companion for 主动式Personal agent 助理.
 
 Runtime requirements: Python 3.9+ and Tkinter (bundled with the standard

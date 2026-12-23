@@ -1,3 +1,6 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 // In-memory stand-in for the Host storage-domain handle. The real contract is
 // get/put/delete/entries plus global.get/set; this lets the engine tests run
 // with plain Node and no installed DSH packages.

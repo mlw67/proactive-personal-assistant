@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 — 2026-12-23
+
+- License changed from MIT to **MPL-2.0** for this and future versions. `v1.0.0` copies already published under MIT retain their original terms.
+- Added the MPL-2.0 source-form notice to repository code files, and updated package metadata, README, contribution guidance and license explanations.
+- Added a regression check that every static UI locale key exists in both Chinese and English dictionaries.
+
 ## 1.0.0 — 2026-12-23
 
 首个可独立发布的框架版本。

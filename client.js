@@ -1,3 +1,6 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 // Prebuilt browser entry for DeepSeek Harness. No build step is required to
 // install this bundle: the file is readable source using the Host's React.
 window.__ModuleLoader__.load({
@@ -12,7 +15,7 @@ window.__ModuleLoader__.load({
     const PANEL_ID = 'personal-agent'
     const STATE_ROUTE = 'personal-agent/state'
     const ACTION_ROUTE = 'personal-agent/actions'
-    const VERSION = '1.0.0'
+    const VERSION = '1.0.1'
 
     const STYLES = `
 .pa-page {

@@ -1,3 +1,6 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 import assert from 'node:assert/strict'
 import { readFile, readdir, stat } from 'node:fs/promises'
 import path from 'node:path'
@@ -10,6 +13,7 @@ const exists = async (rel) => { try { await stat(path.join(root, rel)); return t
 const pkg = JSON.parse(await read('package.json'))
 assert.equal(pkg.name, 'dsh-proactive-personal-assistant')
 assert.equal(pkg.type, 'module')
+assert.equal(pkg.license, 'MPL-2.0')
 assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')
 assert.equal(pkg.dsh.client.platform, 'web')
 assert.equal(pkg.exports['.'], './index.js')
@@ -19,6 +23,17 @@ assert.match(pkg.engines.dsh, /\^0\.3\.0-rc\.4/)
 for (const file of ['index.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'README.md', 'README.en.md', 'LICENSE']) {
   assert.equal(await exists(file), true, `missing ${file}`)
 }
+const licenseText = await read('LICENSE')
+assert.match(licenseText, /^Mozilla Public License Version 2\.0/)
+assert.match(licenseText, /Exhibit A - Source Code Form License Notice/)
+assert.match(licenseText, /Exhibit B - "Incompatible With Secondary Licenses" Notice/)
+for (const sourceFile of ['client.js', 'index.js', 'lib/engine.js', 'lib/plugin.js', 'lib/schema.js', 'lib/tools.js', 'mascot/mascot.py']) {
+  const sourceText = await read(sourceFile)
+  assert.ok(sourceText.includes('Mozilla Public'), `${sourceFile} must carry the MPL source-form notice`)
+  assert.ok(sourceText.includes('https://mozilla.org/MPL/2.0/'), `${sourceFile} must include the MPL notice URL`)
+}
+assert.match(await read('README.md'), /MPL-2\.0/)
+assert.match(await read('README.en.md'), /MPL-2\.0/)
 for (const folder of ['lib', 'locale', 'docs', 'mascot', 'tests']) {
   assert.equal(await exists(folder), true, `missing ${folder}/`)
 }

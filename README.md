@@ -6,7 +6,7 @@
 
 ![主动式Personal agent 助理：小芽与任务、提醒、待拍板卡片相连](docs/preview.svg)
 
-![DeepSeek Harness 0.3.0-rc.4](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.4-2F866D) ![零构建安装](https://img.shields.io/badge/install-zero--build-7AD6B9) ![MIT](https://img.shields.io/badge/license-MIT-5B8DEF)
+![DeepSeek Harness 0.3.0-rc.4](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.4-2F866D) ![零构建安装](https://img.shields.io/badge/install-zero--build-7AD6B9) ![MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-5B8DEF)
 
 English overview: [README.en.md](README.en.md)
 
@@ -311,4 +311,11 @@ node scripts/check-package.mjs
 
 ## 许可证
 
-[MIT](LICENSE)。小芽形象与本仓库全部图像素材为原创并在同一许可证下提供；你可以替换为自己的角色，见 [mascot/README.md](mascot/README.md)。
+**Mozilla Public License 2.0（[MPL-2.0](LICENSE)）**。
+
+- 你可以使用、修改、商业使用、再分发本框架；也可以把它与独立插件、专有模块组合成更大的作品。
+- 如果你修改并**分发**了本仓库原有的 MPL 文件（包括 `client.js`、`lib/*.js`、`mascot/mascot.py` 等），这些文件必须继续以 MPL-2.0 提供，并让接收者能够获得对应源码与许可证；不能只分发闭源的修改版。
+- 你新增的独立文件可以自行选择许可证；但不能移除或限制接收者对 MPL 覆盖部分的原有权利。
+- MPL-2.0 包含明确的专利授权。小芽图形、代码与仓库内全部原创素材在本仓库中统一按 MPL-2.0 提供；替代角色说明见 [mascot/README.md](mascot/README.md)。
+
+> 历史说明：最初发布的 `v1.0.0` 使用 MIT 许可证。根据维护者决定，自 `v1.0.1` 起本项目改用 MPL-2.0。按 MIT 已取得的 `v1.0.0` 副本仍可依其原 MIT 许可继续使用；此后的版本与修改按 MPL-2.0 分发。

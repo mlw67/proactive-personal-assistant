@@ -101,4 +101,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/AUTONOMY-PROTOCOL.md](do
 
 ## License
 
-[MIT](LICENSE). All artwork, including Little Sprout, is original to this repository and redistributed under the same licence.
+**Mozilla Public License 2.0 ([MPL-2.0](LICENSE))**.
+
+You may use, modify, commercially use and redistribute this framework, including in a larger work with independent plugins or proprietary modules. If you modify and distribute a file that is Covered Software — for example `client.js`, `lib/*.js` or `mascot/mascot.py` — that file must remain available under MPL-2.0 with source and licence notice for recipients. New independent files may use other terms as long as they do not restrict rights in the Covered Software. MPL-2.0 includes an express patent grant. All original artwork, including Little Sprout, is provided under the same licence in this repository; see [mascot/README.md](mascot/README.md) for replacement guidance.
+
+> History: the initial `v1.0.0` release was published under MIT. Starting with `v1.0.1`, the maintainer has relicensed the project under MPL-2.0. Copies already obtained under MIT remain usable under those MIT terms; later versions and modifications are distributed under MPL-2.0.
