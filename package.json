@@ -1,0 +1,52 @@
+{
+  "name": "dsh-proactive-personal-assistant",
+  "version": "1.0.0",
+  "description": "主动式Personal agent 助理 — a local-first, proactive personal agent framework for DeepSeek Harness with reminders, tips, decision inbox, bounded autonomy and a desktop mascot.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "client.js",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "docs",
+    "mascot",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "CONTRIBUTING.md",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/check-package.mjs"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-storage-domain": "^0.3.0-rc.4",
+    "@deepseek-ai/dsh-tools": "^0.3.0-rc.4",
+    "@deepseek-ai/schemastery": "~3.20.1",
+    "zod": "4.6.6"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}

@@ -1,0 +1,90 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+
+test('browser entry registers as the package id and contributes sidebar and main slots', async () => {
+  const loaded = []
+  globalThis.window = { __ModuleLoader__: { load(entry) { loaded.push(entry) } } }
+  const fakeReact = Object.fromEntries(
+    ['useState', 'useEffect', 'useMemo', 'useRef', 'useCallback', 'createElement', 'Fragment']
+      .map((key) => [key, function () {}]),
+  )
+  try {
+    await import('../client.js')
+    assert.equal(loaded.length, 1)
+    assert.equal(loaded[0].id, 'dsh-proactive-personal-assistant')
+    const module = loaded[0].factory(function (request) {
+      assert.equal(request, 'react')
+      return fakeReact
+    })
+    assert.deepEqual(module.inject, ['slots', 'locale'])
+
+    const localeRegistrations = []
+    const slotInjections = []
+    const registered = []
+    const ctx = {
+      effect(fn) { fn(); return function () {} },
+      locale: {
+        register(ns, dictionaries) { localeRegistrations.push({ ns, dictionaries }) },
+        bind() { return function (key) { return key } },
+      },
+      slots: {
+        inject(name, factory) { slotInjections.push({ name, factory }) },
+        register(options, component) {
+          const result = { options, component }
+          registered.push(result)
+          return result
+        },
+      },
+    }
+    module.apply(ctx)
+    assert.equal(localeRegistrations.length, 1)
+    assert.equal(localeRegistrations[0].ns, 'personalAgent')
+    const dictionaries = localeRegistrations[0].dictionaries
+    assert.deepEqual(Object.keys(dictionaries).sort(), ['en', 'zh'])
+    assert.equal(dictionaries.zh['brand.title'], '主动式Personal agent 助理')
+    assert.equal(dictionaries.en['brand.title'], 'Proactive personal agent assistant')
+    assert.deepEqual(slotInjections.map((row) => row.name), ['sidebar.panellist', 'main'])
+
+    // A slot factory itself must only register on the collapsing declaration.
+    const sidebarSlot = slotInjections[0].factory()
+    assert.ok(sidebarSlot)
+    assert.equal(sidebarSlot.options.id, 'personal-agent')
+    assert.equal(sidebarSlot.options.label(), 'panel.label')
+    assert.equal(slotInjections[1].factory().options.key, 'personal-agent')
+    assert.equal(registered.length, 2)
+
+    // Every static copy key referenced by the UI must exist in both languages.
+    const source = await readFile(new URL('../client.js', import.meta.url), 'utf8')
+    const requiredKeys = new Set()
+    const pattern = /(?:tx|translated|fmt)\(t,\s*'([A-Za-z0-9_.]+)'/g
+    let match
+    while ((match = pattern.exec(source))) requiredKeys.add(match[1])
+    // These literals are prefixes completed at runtime; the concrete keys are
+    // enumerated explicitly below (and all other dynamic families too).
+    for (const key of [...requiredKeys]) if (key.endsWith('.') || key === 'overview.step') requiredKeys.delete(key)
+    for (const p of ['p0', 'p1', 'p2', 'p3']) requiredKeys.add('priority.' + p)
+    for (const s of ['inbox', 'next', 'doing', 'review', 'done', 'paused']) requiredKeys.add('status.' + s)
+    for (const s of ['off', 'queued', 'running', 'waiting', 'review', 'paused']) requiredKeys.add('autonomy.' + s)
+    for (const s of ['reminder', 'tip', 'overdue', 'due_soon', 'review', 'next_missing', 'stale', 'digest', 'system']) requiredKeys.add('noticeKind.' + s)
+    for (const s of ['assistant', 'user', 'rule']) requiredKeys.add('source.' + s)
+    for (const s of ['queued', 'waiting', 'review', 'paused']) requiredKeys.add('event.outcome.' + s)
+    for (const s of ['task_created', 'task_updated', 'task_deleted', 'autonomy_enabled', 'autonomy_resumed', 'autonomy_stopped', 'round_started', 'round_completed', 'round_expired', 'round_wake_failed', 'autonomy_budget_exhausted', 'decision_requested', 'decision_resolved', 'notice_created', 'notice_read', 'notice_snoozed', 'notice_due', 'notices_read_all', 'mode_changed', 'settings_updated']) requiredKeys.add('event.' + s)
+    const missing = { zh: [], en: [] }
+    for (const key of requiredKeys) {
+      for (const locale of ['zh', 'en']) if (typeof dictionaries[locale][key] !== 'string') missing[locale].push(key)
+    }
+    assert.deepEqual(missing, { zh: [], en: [] })
+  } finally {
+    delete globalThis.window
+  }
+})
+
+test('client keeps the two JSON locale dictionaries as fallback assets too', async () => {
+  const zh = JSON.parse(await readFile(new URL('../locale/zh.json', import.meta.url), 'utf8'))
+  const en = JSON.parse(await readFile(new URL('../locale/en.json', import.meta.url), 'utf8'))
+  assert.equal(zh.meta.title, '主动式Personal agent 助理')
+  assert.equal(en.meta.title, 'Proactive personal agent assistant')
+  assert.equal(typeof zh.meta.description, 'string')
+  assert.equal(typeof en.meta.description, 'string')
+})

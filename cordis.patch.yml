@@ -1,0 +1,6 @@
+# Zero-config installation: the assistant adopts the first workspace known to
+# DSH. Pin workspaceDir in your own profile override if you prefer another one.
+- insert:
+    - id: personal-agent
+      name: dsh-proactive-personal-assistant
+      config: {}

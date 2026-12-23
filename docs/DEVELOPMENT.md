@@ -1,0 +1,104 @@
+# 开发、测试与集成验证
+
+## 1. 本地测试（不需要安装依赖）
+
+仓库运行时零构建；普通 Node（建议 22+）即可跑纯逻辑测试：
+
+```bash
+npm test
+npm run check
+```
+
+- `tests/engine.test.mjs`：任务生命周期、输入校验、规则去重、自动归档、定时提醒、snooze/read、主动推进状态机、预算/冷却/安静时段、租约超时、入队失败回滚、重启恢复、待拍板、工具小快照。
+- `tests/client.test.mjs`：用假的 React 与模块加载器执行浏览器入口，确认 id 与包名一致、注入两个 slot、词典有 `zh`/`en`、JSON locale 的标题/详情路径正确。它不声称已完成真实浏览器渲染。
+- `scripts/check-package.mjs`：manifest、导出、bundle patch、包文件覆盖、locale、详情图/图标尺寸与静态约束、小精灵 4×8 帧、非标准库依赖、无原项目领域内容。
+
+Node 内置的 `node:test` 不提供浏览器 DOM；渲染层的实际外观与交互需要在已安装的 DSH 桌面/Web 环境中验收（见第 3 节）。
+
+## 2. 开发时的依赖与边界
+
+运行时在 DSH 的 profile 环境里解析这些 peers（DSH 0.3.0-rc.4 自带）：
+
+- `@deepseek-ai/dsh-storage-domain`
+- `@deepseek-ai/dsh-tools`
+- `@deepseek-ai/schemastery`
+- `zod` 4.6.6
+
+`package.json` 声明 peers，不打包 DSH 本体，也不复制 React。普通 Node 从仓库根直接 `import('./lib/schema.js')` 找不到这些包是正常的：Host loader 会在 DSH 运行时解析。想本地跑 schema/工具构建检查，可以在仓库下建一次性的 `node_modules` 测试桩或让测试环境提供这些包；**不要把这些桩提交，也不要让它们覆盖用户 profile 中的真实依赖**。仓库的 `.gitignore` 忽略 `node_modules/`。
+
+`lib/engine.js`、常量、时间模块和测试不依赖任何第三方包，可独立运行。
+
+## 3. 装入 DSH 后应该验证什么
+
+以下为人工/集成验收清单；结果应真实观察，不只看日志或进程存在。
+
+### 装载
+
+- [ ] 在 DSH 0.3.0-rc.4 的 **Plugins → Add plugin** 选择仓库根；插件管理器显示 `主动式Personal agent 助理` / `Proactive personal agent assistant`、正确描述、图标与详情图（中英分别检查）。
+- [ ] 插件行启用；`personal-agent` 没有加载错误；存储域 `personal_agent` 打开。
+- [ ] 左侧栏出现 **Personal Agent**；`sidebar.panellist` id 与 `main` key 都是 `personal-agent`。
+- [ ] 新会话 `Personal Agent · 主动助理` 出现，初始为空；其他会话的工具列表不包含 `pa_*`。
+
+### 空状态与创建
+
+- [ ] 打开总览看到空白欢迎，不预置任何任务/领域/示例记录。
+- [ ] 新建空标题被拦；合法任务 `T-001` 创建后出现在总览/任务。刷新/重启 DSH 后仍在。
+- [ ] 关闭主动推进的任务不触发自动模型轮次；创建提醒/到点/已读/snooze 状态正确。
+
+### 有界主动推进
+
+- [ ] 打开任务 →「交给助理推进」；如不在安静时段且额度可用，约一个节拍内 `state=running`，任务显示轮次；自动唤醒不应把原文指令显示在聊天面板。
+- [ ] 一轮结束后必须看到 checkpoint 结果；`review` 任务只有你在界面点「确认完成」才 `done`。
+- [ ] `waiting` 只有在面板/聊天里有待拍板；回答后下个允许的节拍继续。
+- [ ] 把额定轮次用完再继续 → 需要重新授权；「停止主动推进」后不再出现新轮；重启后状态保持。
+- [ ] 在设置中临时调低每日上限/设置当前时间落入安静时段验证不 claim；测试后恢复。
+
+### 小精灵（Windows 完整检查）
+
+- [ ] 运行 `mascot/start.cmd`：右下角出现小芽，无控制台窗口；无待处理时 `idle`。
+- [ ] 新建未读提醒/待拍板：气泡出现，数量正确；鼠标进入变思考，离开恢复。
+- [ ] 右键菜单三项可用；左键单击短暂开心并把 DSH 主窗口带到前台（含最小化恢复）。
+- [ ] 拖动后位置保存；`mascot/stop.cmd` 或退出菜单能干净结束；`start.cmd` 单实例（再次启动不产生两个）。
+- [ ] 不连续运行时，约 3 分钟未更新状态会当作离线回到 `idle`；重启 DSH 或写回新状态后恢复。
+
+### 无外部副作用
+
+- [ ] 断网或阻止插件外连，DSH 本地工作台、规则提示、任务操作仍正常。
+- [ ] 插件不发送任何遥测；仅允许的模型调用发生在用户发消息或 claim 成功后。
+- [ ] 插件自身不读取其他项目、不访问原开发者的绝对路径。确认 `cordis.patch.yml` 无机器路径。
+
+## 4. 验证边界与限制
+
+- 真实浏览器的视觉/交互、DSH 插件管理器的渲染和模型生成效果**不能由纯 Node 测试证明**；需要在目标 DSH 版本中实际走一遍上面的清单。
+- DSH 为预发布快速迭代期。升级 DSH 后首先确认：`storageDomain`、`sessionController.prompt/resolveAgent/create/rename`、`agentPresets`、`webServer.register({kind:'exact'})`、Client `slots.inject/register` 与 locale 注册 API 是否仍兼容。字段或服务重命名时，只需改 `lib/plugin.js` 接线与 `client.js` 注册，不必动引擎。
+- `package.json` 的 `engines.dsh` 是声明，不替代真实回归。新版本尚未验证前请不要宣称支持。
+
+## 5. 重新生成小精灵素材（仅开发）
+
+Paid/第三方素材为零；帧由原始几何绘制：
+
+```bash
+python -m pip install pillow   # 仅重新生成素材时需要
+python scripts/build_mascot_assets.py
+```
+
+这会覆盖 `mascot/assets/{idle,thinking,alert,happy}/frame-*.png`、`mascot/assets/icon.png` 与 `docs/mascot-preview.png`。运行时 `mascot/mascot.py` 不导入 Pillow；不要把它改成依赖第三方图片库。替换角色时保持：
+
+- 每状态 8 张 PNG，文件名 `frame-00.png`…`frame-07.png`；
+- 透明背景，约 176×184，主体底部对齐；
+- 保持原 `mascot-state.json` schema 不变，即可直接用现有 `mascot.py`。
+
+## 6. 发版清单
+
+1. 更新 `package.json` / `client.js` 的 `VERSION` 与 `CHANGELOG.md`。
+2. `npm test && npm run check` 全绿。
+3. `npm pack --dry-run` 检查实际列表包含 `client.js`、`lib`、`docs`、`mascot`、`locale`、`icon.svg`、patch、README 与 LICENSE；不含测试桩、`.tmp`、个人状态。
+4. 在干净 profile 上实际安装验证清单；保留证据（不含个人内容）。
+5. 打 tag 并发布 GitHub Release；不要提交 `~/.personal-agent/`、`node_modules/`、日志、位置/状态文件。
+
+## 7. 常见扩展做法
+
+- **新规则**：在 `engine.tick` 的规则区用 `ensure(kind, dedupeKey, title, body, taskId)`；加 `NOTICE_KINDS`、`AUTO_NOTICE_KINDS`（若条件消失需自动归档）与 `noticeSchema`。规则必须纯读/写本地状态，不调用模型。
+- **新工具**：加在 `lib/tools.js`，保持工具短描述、参数尽量扁平、输出小 JSON；调整 README 工具表；在 `tests/client.test.mjs`/`check-package.mjs` 中保持数量断言同步。
+- **新 UI 标签**：在 `client.js` `tabs` 加项并实现组件；中英 `ZH`/`EN` 同时加键。不要修改 DSH 根 DOM、不要依赖其他插件 DOM。
+- **新外部能力**：优先通过 DSH 已有工具或 Skill 在权限下执行；控制面不存密钥、不绕审批。需要长期状态时新增 schema 字段/表并写迁移说明，不改已发布表的 strict 形状 silently。

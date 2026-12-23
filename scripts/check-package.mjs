@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict'
+import { readFile, readdir, stat } from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const read = (rel) => readFile(path.join(root, rel), 'utf8')
+const exists = async (rel) => { try { await stat(path.join(root, rel)); return true } catch { return false } }
+
+const pkg = JSON.parse(await read('package.json'))
+assert.equal(pkg.name, 'dsh-proactive-personal-assistant')
+assert.equal(pkg.type, 'module')
+assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')
+assert.equal(pkg.dsh.client.platform, 'web')
+assert.equal(pkg.exports['.'], './index.js')
+assert.equal(pkg.exports['./client'], './client.js')
+assert.equal(pkg.exports['./icon'], './icon.svg')
+assert.match(pkg.engines.dsh, /\^0\.3\.0-rc\.4/)
+for (const file of ['index.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'README.md', 'README.en.md', 'LICENSE']) {
+  assert.equal(await exists(file), true, `missing ${file}`)
+}
+for (const folder of ['lib', 'locale', 'docs', 'mascot', 'tests']) {
+  assert.equal(await exists(folder), true, `missing ${folder}/`)
+}
+for (const file of ['lib/plugin.js', 'lib/engine.js', 'lib/tools.js', 'lib/schema.js', 'docs/DETAIL.md', 'docs/DETAIL.en.md', 'docs/preview.svg', 'mascot/mascot.py', 'mascot/start.cmd']) {
+  assert.ok(pkg.files.some((entry) => file === entry || file.startsWith(entry + '/') || entry === 'lib' && file.startsWith('lib/')), `package files must cover ${file}`)
+}
+
+const patch = await read('cordis.patch.yml')
+assert.match(patch, /id:\s*personal-agent/)
+assert.match(patch, new RegExp(`name:\\s*['"]?${pkg.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"]?`))
+assert.doesNotMatch(patch, /[A-Z]:[\\/]|研究|飞书|时序|乌萨奇/i, 'the shipped patch must not contain machine paths or concrete task content')
+
+const client = await read('client.js')
+assert.match(client, new RegExp(`id:\\s*'${pkg.name}'`))
+assert.match(client, /sidebar\.panellist/)
+assert.match(client, /personal-agent\/state/)
+assert.match(client, /personal-agent\/actions/)
+assert.doesNotMatch(client, /__COMPONENTS__/)
+const guideTools = await read('lib/tools.js')
+const guides = guideTools.match(/name:\s*'pa_[^']+'/g) || []
+assert.equal(guides.length, 7, 'exactly seven model tools belong to the scoped assistant session')
+assert.doesNotMatch(client, /dangerouslySetInnerHTML[^}]+notice|innerHTML\s*=/)
+
+for (const [locale, title] of [['zh', '主动式Personal agent 助理'], ['en', 'Proactive personal agent assistant']]) {
+  const meta = JSON.parse(await read(`locale/${locale}.json`)).meta
+  assert.equal(meta.title, title)
+  assert.ok(meta.description.length > 100 && !meta.description.includes('template'), `description for ${locale} must explain the real capability`)
+  assert.equal(meta.detail, locale === 'zh' ? 'docs/DETAIL.md' : 'docs/DETAIL.en.md')
+  const detail = await read(meta.detail)
+  const lines = detail.trim().split(/\r?\n/).filter(Boolean)
+  assert.equal(lines.length, 1, 'detail document is exactly one image line')
+  assert.match(lines[0], /^!\[[^\]]+\]\(preview\.svg\)$/, 'detail doc must point to the packaged feature image')
+}
+
+const icon = await read('icon.svg')
+assert.ok(Buffer.byteLength(icon) <= 256 * 1024)
+assert.match(icon, /<svg[^>]*width="36"[^>]*height="36"[^>]*viewBox="0 0 36 36"/)
+assert.doesNotMatch(icon, /<script|<style|<image|<foreignObject|\son\w+\s*=|<text\b/)
+const preview = await read('docs/preview.svg')
+assert.ok(Buffer.byteLength(preview) <= 1024 * 1024)
+assert.match(preview, /width="640" height="300" viewBox="0 0 640 300"/)
+assert.doesNotMatch(preview, /<script|<style|<image|<foreignObject|\son\w+\s*=|<text\b|href="https?:/)
+
+const states = ['idle', 'thinking', 'alert', 'happy']
+for (const state of states) {
+  const files = (await readdir(path.join(root, 'mascot', 'assets', state))).filter((name) => /^frame-\d\d\.png$/.test(name))
+  assert.equal(files.length, 8, `${state} must ship 8 animation frames`)
+  assert.equal(await exists(`mascot/assets/${state}/frame-00.png`), true)
+}
+const mascot = await read('mascot/mascot.py')
+assert.doesNotMatch(mascot, /^\s*(from|import)\s+PIL\b/m, 'the installed mascot must not require Pillow')
+assert.match(mascot, /personal-agent\/mascot@1/)
+
+// The shipped runtime and user-facing docs must not carry any domain seed.
+const shippedText = []
+for (const rel of ['lib/constants.js', 'lib/time.js', 'lib/schema.js', 'lib/engine.js', 'lib/tools.js', 'lib/plugin.js', 'client.js', 'cordis.patch.yml', 'README.md', 'README.en.md', 'docs/ARCHITECTURE.md', 'docs/AUTONOMY-PROTOCOL.md', 'docs/DEVELOPMENT.md', 'docs/VERIFICATION.md', 'mascot/README.md']) {
+  if (await exists(rel)) shippedText.push([rel, await read(rel)])
+}
+const forbidden = ['研究总控', '时序预测', '项目看板', 'IDEA 仓库', '飞书', 'Feishu', '乌萨奇', 'Usagi']
+for (const [rel, text] of shippedText) {
+  for (const term of forbidden) assert.equal(text.includes(term), false, `${rel} must stay free of the original concrete task material: ${term}`)
+}
+for (const file of ['README.md', 'README.en.md']) {
+  const text = await read(file)
+  assert.ok(text.length > 1500, `${file} must be a complete guide`)
+  for (const required of ['Personal Agent', 'mascot', 'Plugins']) assert.ok(text.includes(required), `${file} must mention ${required}`)
+}
+
+let total = 0
+async function walk(dir) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name === '.git' || entry.name === '__pycache__') continue
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) await walk(full)
+    else total += (await stat(full)).size
+  }
+}
+await walk(root)
+console.log(`package check passed: ${pkg.name}@${pkg.version}, ${(total / 1024).toFixed(1)} KiB source+assets, ${guides.length} scoped tools, ${states.length * 8} mascot frames`)

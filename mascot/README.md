@@ -1,0 +1,45 @@
+# 小芽 · 桌面小精灵
+
+小芽是「主动式Personal agent 助理」的可选桌面伙伴，原创矢量风格角色由本仓库脚本生成，运行时不依赖 Pillow、第三方图片或在线服务。
+
+## 启动
+
+- **Windows**：插件在 DSH 中启用并加载后，双击 `start.cmd`。停止：`stop.cmd`，或右键小芽 →「退出小精灵」。
+- **macOS / Linux**：`sh start.sh`。需要系统 Python 3.9+ 与 Tk；Wayland 下窗口置顶/透明效果取决于桌面环境。
+- 只有 Python 标准库 + Tkinter。如果启动脚本找不到 `pythonw`，会退回 `py -3` 或 `python` 显示控制台。
+
+## 交互
+
+| 状态 | 触发 |
+| --- | --- |
+| `idle` | 没有待处理项，或 DSH 状态超过 3 分钟未更新 |
+| `alert` | 有未读提醒/提示或待拍板 |
+| `thinking` | 鼠标移入小芽 |
+| `happy` | 左键点击，或待处理数量增加 |
+
+- 左键单击：切到开心状态，约 0.3 秒后把正在运行的 DeepSeek Harness 主窗口带到前台（Windows）。找不到窗口时尝试启动已安装的 DSH，再退回打开 Host 写入的本地 URL。
+- 拖动：更换停靠位置，位置保存在 `~/.personal-agent/mascot-position.json`，不写入仓库。
+- 右键：打开 DeepSeek Harness、立即刷新、退出小精灵。
+- 新提醒出现时：短暂开心动作并响铃（是否发声取决于系统音量）。
+
+小芽读取 Host 插件写入的 `~/.personal-agent/mascot-state.json`（`personal-agent/mascot@1`）。它只读本地投影，不直接操作账本。
+
+## 开机自启（Windows，可选）
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\mascot\install-autostart.ps1
+```
+
+撤销：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\mascot\install-autostart.ps1 -Remove
+```
+
+这个脚本只在当前用户的「启动」文件夹创建一个快捷方式，不需要管理员权限。
+
+## 语言与自定义
+
+默认中文。英文气泡/菜单：`start.cmd --lang en` 或 `python mascot.py --lang en`。
+
+若要换成自己的形象，替换 `assets/<state>/frame-00.png` 等 PNG 帧即可。运行时会按文件名排序循环播放四组状态：`idle`、`thinking`、`alert`、`happy`。`scripts/build_mascot_assets.py` 是开发时生成默认素材的脚本（需要 Pillow）；安装使用不需要它。

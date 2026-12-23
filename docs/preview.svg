@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" fill="none">
+  <defs>
+    <linearGradient id="paBg" x1="28" y1="14" x2="610" y2="292" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#102D2D"/>
+      <stop offset="0.55" stop-color="#153B36"/>
+      <stop offset="1" stop-color="#204B43"/>
+    </linearGradient>
+    <radialGradient id="paHalo" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(121 164) rotate(90) scale(124)">
+      <stop stop-color="#69D3B1" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#69D3B1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paBody" x1="102" y1="139" x2="173" y2="243" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#98E8D2"/>
+      <stop offset="1" stop-color="#63CAAB"/>
+    </linearGradient>
+    <linearGradient id="paCard" x1="348" y1="50" x2="579" y2="248" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FAFDFB"/>
+      <stop offset="1" stop-color="#EAF6EF"/>
+    </linearGradient>
+    <filter id="paSoftShadow" x="-20%" y="-30%" width="140%" height="180%">
+      <feDropShadow dx="0" dy="9" stdDeviation="10" flood-color="#061B19" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <rect x="4" y="4" width="632" height="292" rx="28" fill="url(#paBg)"/>
+  <rect x="4.5" y="4.5" width="631" height="291" rx="27.5" stroke="#4E887C" stroke-opacity="0.34"/>
+  <circle cx="121" cy="164" r="126" fill="url(#paHalo)"/>
+
+  <g stroke="#8BE0CA" stroke-opacity="0.17" stroke-width="1">
+    <path d="M46 72h4M46 72v4M592 212h-4M592 212v-4M94 34h3M94 34v3"/>
+  </g>
+  <circle cx="242" cy="54" r="2.5" fill="#FFB343"/>
+  <circle cx="278" cy="240" r="2" fill="#7AD6B9" fill-opacity="0.8"/>
+  <circle cx="74" cy="244" r="2" fill="#FF9D91" fill-opacity="0.75"/>
+  <path d="M58 124c11-27 37-43 68-42" stroke="#8BE0CA" stroke-opacity="0.26" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M55 205c13 23 35 35 62 37" stroke="#8BE0CA" stroke-opacity="0.2" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- Original Little Sprout mascot -->
+  <ellipse cx="144" cy="252" rx="56" ry="10" fill="#041B19" fill-opacity="0.32"/>
+  <circle cx="143" cy="166" r="83" fill="#28534B" fill-opacity="0.65" stroke="#6ACDAF" stroke-opacity="0.45" stroke-width="1.4"/>
+  <circle cx="143" cy="166" r="70" fill="#224D45" fill-opacity="0.6" stroke="#8BE0CA" stroke-opacity="0.16" stroke-dasharray="3 7" stroke-width="1.4"/>
+  <g transform="translate(83 80) scale(1.92)">
+    <path d="M31.5 18.6c5.5-.5 10.3 2.5 12.1 7.8-6.3 1.2-10.9-1.8-12.1-7.8Z" fill="#71C96F"/>
+    <path d="M31.2 26.3c.4-5 2.6-8.5 6.1-10.3.6 4.3-1.8 8.1-6.1 10.3Z" fill="#4EAD64"/>
+    <path d="M32 51c-10.6 0-17.5-6.4-17.5-15.6 0-9.9 7.2-16.7 17.5-16.7s17.5 6.8 17.5 16.7C49.5 44.6 42.6 51 32 51Z" fill="url(#paBody)"/>
+    <path d="M18.6 36.8c-4.3.8-7.2-1-7.9-4.1 3.9-.9 6.9.5 7.9 4.1ZM45.4 36.8c4.3.8 7.2-1 7.9-4.1-3.9-.9-6.9.5-7.9 4.1Z" fill="#58C2A2"/>
+    <ellipse cx="32" cy="42.5" rx="13" ry="8.2" fill="#F0FBDD"/>
+    <circle cx="24.5" cy="33.7" r="3.2" fill="#123B35"/>
+    <circle cx="39.5" cy="33.7" r="3.2" fill="#123B35"/>
+    <circle cx="25.4" cy="32.7" r="1" fill="#FFFFFF"/>
+    <circle cx="40.4" cy="32.7" r="1" fill="#FFFFFF"/>
+    <circle cx="16.5" cy="39.5" r="2.8" fill="#FF9D91" fill-opacity="0.8"/>
+    <circle cx="47.5" cy="39.5" r="2.8" fill="#FF9D91" fill-opacity="0.8"/>
+    <path d="M28.4 39.5c1.6 2.3 5.6 2.3 7.2 0" stroke="#184F47" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="25" cy="57.8" rx="4.2" ry="3" fill="#FFF3D6"/>
+    <ellipse cx="39" cy="57.8" rx="4.2" ry="3" fill="#FFF3D6"/>
+    <circle cx="8.8" cy="14.4" r="2.3" fill="#FFB343"/>
+    <circle cx="55.8" cy="9.5" r="1.8" fill="#FFB343"/>
+  </g>
+
+  <!-- Floating presence bubble -->
+  <g filter="url(#paSoftShadow)">
+    <rect x="94" y="28" width="102" height="38" rx="19" fill="#FFFCF3"/>
+    <path d="M166 63.5 184 78l-5-19Z" fill="#FFFCF3"/>
+    <circle cx="116" cy="47" r="3.2" fill="#7AD6B9"/>
+    <circle cx="134" cy="47" r="3.2" fill="#7AD6B9"/>
+    <circle cx="152" cy="47" r="3.2" fill="#7AD6B9"/>
+  </g>
+
+  <!-- Connector: one calm loop between the companion and the ledger cards -->
+  <g stroke="#81DCC5" stroke-opacity="0.58" stroke-width="2" stroke-linecap="round">
+    <path d="M230 139C272 139 285 89 340 82" stroke-dasharray="1 9"/>
+    <path d="M235 187C274 197 290 178 320 160" stroke-dasharray="1 9"/>
+    <path d="M236 229C280 249 312 228 352 222" stroke-dasharray="1 9"/>
+  </g>
+  <circle cx="233" cy="139" r="4" fill="#8BE0CA"/>
+  <circle cx="240" cy="189" r="4" fill="#FFB343"/>
+  <circle cx="241" cy="233" r="4" fill="#FF9D91"/>
+
+  <!-- Task card -->
+  <g filter="url(#paSoftShadow)">
+    <rect x="344" y="48" width="236" height="65" rx="17" fill="url(#paCard)"/>
+    <rect x="344.5" y="48.5" width="235" height="64" rx="16.5" stroke="#D5E9E0"/>
+    <circle cx="373" cy="80" r="13" fill="#D8F2E8"/>
+    <path d="m366.8 80.4 4.2 4.2 8.2-9" stroke="#218570" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="396" y="68" width="118" height="8" rx="4" fill="#1F5148"/>
+    <rect x="396" y="84" width="78" height="6" rx="3" fill="#A8CABF"/>
+    <rect x="530" y="70" width="34" height="20" rx="7" fill="#E6F5EE"/>
+    <path d="M540 84v-9l8 3-8 3" stroke="#26886F" stroke-width="1.7" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Reminder card -->
+  <g filter="url(#paSoftShadow)">
+    <rect x="306" y="126" width="280" height="64" rx="17" fill="url(#paCard)"/>
+    <rect x="306.5" y="126.5" width="279" height="63" rx="16.5" stroke="#D5E9E0"/>
+    <circle cx="337" cy="158" r="13" fill="#FFF0DB"/>
+    <path d="M342.5 156.2a6.5 6.5 0 0 0-11.1 0c-.8 3-2.1 3.5-2.1 4.5h15.2c0-1-1.3-1.5-2-4.5ZM335.6 164.5h2.8" stroke="#D98A24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="568" cy="141" r="7" fill="#FF8E83"/>
+    <circle cx="568" cy="141" r="11" stroke="#FF8E83" stroke-opacity="0.3" stroke-width="1.3" stroke-dasharray="2 5"/>
+    <rect x="361" y="147" width="137" height="8" rx="4" fill="#1F5148"/>
+    <rect x="361" y="163" width="170" height="6" rx="3" fill="#A8CABF"/>
+  </g>
+
+  <!-- Decision card -->
+  <g filter="url(#paSoftShadow)">
+    <rect x="354" y="203" width="226" height="57" rx="16" fill="url(#paCard)"/>
+    <rect x="354.5" y="203.5" width="225" height="56" rx="15.5" stroke="#D5E9E0"/>
+    <rect x="368" y="215" width="84" height="14" rx="7" fill="#E1F3EB"/>
+    <rect x="368" y="235" width="150" height="6" rx="3" fill="#A8CABF"/>
+    <circle cx="548" cy="228" r="12" fill="#5BC5A5"/>
+    <path d="m542.8 228.3 3.7 3.7 6.6-7.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g fill="#FFB343">
+    <path d="m599 29 2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6Z" fill-opacity="0.9"/>
+    <path d="m286 267 1.4 4.1 4.1 1.4-4.1 1.4-1.4 4.1-1.4-4.1-4.1-1.4 4.1-1.4 1.4-4.1Z" fill-opacity="0.7"/>
+  </g>
+  <path d="M48 270h36M531 30h48" stroke="#8BE0CA" stroke-opacity="0.2" stroke-width="1" stroke-linecap="round"/>
+</svg>
