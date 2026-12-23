@@ -123,10 +123,10 @@ English overview: [README.en.md](README.en.md)
 1. **获取仓库**。下载 ZIP 并解压，或：
 
    ```bash
-   git clone https://github.com/<your-account>/proactive-personal-assistant.git
+   git clone https://github.com/mlw67/proactive-personal-assistant.git
    ```
 
-   将 `<your-account>` 换成你发布后的 GitHub 账号或组织。确保选中的是含 `package.json` 的仓库根目录。
+   确保选中的是含 `package.json` 的仓库根目录；发布后的仓库地址是 <https://github.com/mlw67/proactive-personal-assistant>。
 
 2. **添加到 DSH**。打开 DeepSeek Harness → **插件（Plugins）** 页 → **添加插件（Add plugin）** → 选择本地文件夹 `proactive-personal-assistant`。DSH 会把它作为本地 bundle 链接并激活。
 

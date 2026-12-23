@@ -29,8 +29,10 @@ No build, no `npm install`, no Python package install, no API key.
 1. **Get the folder** — download and extract the ZIP, or:
 
    ```bash
-   git clone https://github.com/<your-account>/proactive-personal-assistant.git
+   git clone https://github.com/mlw67/proactive-personal-assistant.git
    ```
+
+   The published repository is <https://github.com/mlw67/proactive-personal-assistant>.
 
 2. **Add it to DSH** — open **Plugins → Add plugin**, choose the repository root (the folder containing `package.json`). DSH links this local bundle and activates it.
 3. **Open the workspace** — click **Personal Agent** in the left sidebar. You should see the blank “Give your first goal somewhere to grow” welcome, with no seeded tasks. A new session, **`Personal Agent · 主动助理`**, appears in the session list. If not, verify the plugin is enabled, then refresh or restart DSH.
