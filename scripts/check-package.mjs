@@ -82,7 +82,7 @@ assert.match(preview, /width="640" height="300" viewBox="0 0 640 300"/)
 assert.doesNotMatch(preview, /<script|<style|<image|<foreignObject|\son\w+\s*=|<text\b|href="https?:/)
 
 const states = ['idle', 'thinking', 'alert', 'happy']
-const themes = ['sprout', 'datawhale']
+const themes = ['sprout', 'datawhale', 'lituan']
 for (const theme of themes) {
   for (const state of states) {
     const files = (await readdir(path.join(root, 'mascot', 'assets', theme, state))).filter((name) => /^frame-\d\d\.png$/.test(name))
@@ -95,7 +95,9 @@ const mascot = await read('mascot/mascot.py')
 assert.doesNotMatch(mascot, /^\s*(from|import)\s+PIL\b/m, 'the installed mascot must not require Pillow')
 assert.match(mascot, /personal-agent\/mascot@1/)
 assert.match(mascot, /datawhale/)
+assert.match(mascot, /lituan/)
 assert.equal(await exists('docs/mascot-preview-datawhale.png'), true)
+assert.equal(await exists('docs/mascot-preview-lituan.png'), true)
 
 // The shipped runtime and user-facing docs must not carry any domain seed.
 const shippedText = []

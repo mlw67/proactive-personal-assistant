@@ -266,12 +266,15 @@ test('settings accept a mascot theme, project briefs into UI state, and tag masc
   const changed = await engine.updateSettings({ mascotTheme: 'datawhale' }, { now: T0 })
   assert.equal(changed.ok, true)
   assert.equal(changed.settings.mascotTheme, 'datawhale')
+  const lituan = await engine.updateSettings({ mascotTheme: 'lituan' }, { now: T0 })
+  assert.equal(lituan.ok, true)
+  assert.equal(lituan.settings.mascotTheme, 'lituan')
   assert.equal((await engine.updateSettings({ mascotTheme: 'unknown' })).code, 'INVALID_SETTING')
   const ui = engine.getUiState({ now: T0 })
   assert.equal(ui.briefs.daily.date, '2026-12-23')
   assert.equal(ui.briefs.weekly.weekStart, '2026-12-21')
   assert.equal(ui.briefs.quadrants.groups.length, 4)
-  assert.equal(engine.getMascotState(T0).theme, 'datawhale')
+  assert.equal(engine.getMascotState(T0).theme, 'lituan')
 })
 
 test('a 1.0.1 ledger without mascotTheme opens with a safe sprout fallback', async () => {

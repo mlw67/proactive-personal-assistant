@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
     const PANEL_ID = 'personal-agent'
     const STATE_ROUTE = 'personal-agent/state'
     const ACTION_ROUTE = 'personal-agent/actions'
-    const VERSION = '1.0.4'
+    const VERSION = '1.1.0'
     const XLSX_PREVIEW_ROWS = 200
     const XLSX_PREVIEW_COLS = 30
 
@@ -383,7 +383,7 @@ window.__ModuleLoader__.load({
 .pa-draft-box .pa-field-error { flex-basis:100%; }
 
 /* Mascot theme picker */
-.pa-theme-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.pa-theme-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
 .pa-theme-option { display:flex; align-items:center; gap:10px; min-width:0; padding:9px 10px; border:0.5px solid var(--pa-border); border-radius:12px; background:var(--pa-base); color:inherit; font:inherit; text-align:left; cursor:pointer; transition:border-color .15s ease, background .15s ease, box-shadow .15s ease; }
 .pa-theme-option:hover { border-color:var(--pa-border-strong); background:var(--pa-hover); }
 .pa-theme-option[aria-pressed="true"] { border-color:var(--pa-accent); background:color-mix(in srgb, var(--pa-accent) 6%, var(--pa-base)); box-shadow:0 0 0 2px color-mix(in srgb, var(--pa-accent) 10%, transparent); }
@@ -576,6 +576,7 @@ window.__ModuleLoader__.load({
   .pa-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .pa-hero-steps { grid-template-columns:1fr; max-width:480px; }
   .pa-quadrant-grid { grid-template-columns:1fr; }
+  .pa-theme-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media (max-width:640px) {
   .pa-content { padding:19px 14px 44px; }
@@ -888,7 +889,7 @@ window.__ModuleLoader__.load({
       'settings.console': '助理会话',
       'settings.session': '会话 ID',
       'settings.mascot': '桌面小精灵',
-      'settings.mascotDesc': '可选桌面伙伴，现在提供原创「小芽」与 Datawhale 专属小精灵。状态只从本机读取；可用顶部按钮或 mascot 启动脚本运行。',
+      'settings.mascotDesc': '可选桌面伙伴：原创「小芽」、Datawhale 专属小精灵与原创「栗团」。状态只从本机读取；可用顶部按钮或 mascot 启动脚本运行。',
       'settings.mascotPath': '状态文件',
       'settings.privacy': '账本只写入 DSH 本地 storage-domain；插件没有遥测、没有外部网络请求。只有在主动轮次或你发消息时才调用 DSH 当前模型。',
       'settings.footerNote': '设置保存到本地账本。初始默认值来自插件配置。',
@@ -938,10 +939,12 @@ window.__ModuleLoader__.load({
       'settings.mascotTheme': '精灵形象',
       'settings.mascotThemeSprout': '小芽（原创）',
       'settings.mascotThemeDatawhale': 'Datawhale 专属小精灵',
+      'settings.mascotThemeLituan': '栗团（原创）',
       'settings.mascotThemeHint': '保存后生效；如果小精灵正在运行，会自动用新形象重启。顶部按钮可随时启动或关闭。',
       'settings.mascotRunning': '运行中',
       'settings.mascotStopped': '未启动',
       'settings.mascotDatawhaleNote': 'Datawhale 名称与角色形象权属归其权利人；此造型参考你提供的素材重绘，仅作私人与获准范围内的使用。',
+      'settings.mascotLituanNote': '栗团是原创星栗小兽：只借鉴弹跳、耳动、惊讶等通用动态语汇，不使用任何既有角色的形象、配色或标志。',
       'brief.title': '简报与四象限',
       'brief.subtitle': '今天的下一步、本周的节奏、任务的重要与紧急程度，都从同一份本地账本实时计算，不调用模型。',
       'brief.viewLabel': '简报视图',
@@ -1347,7 +1350,7 @@ window.__ModuleLoader__.load({
       'settings.console': 'Assistant session',
       'settings.session': 'Session ID',
       'settings.mascot': 'Desktop mascot',
-      'settings.mascotDesc': 'Optional desktop companions: the original Little Sprout and the Datawhale whale. It reads local state only; use the top button or the mascot launcher.',
+      'settings.mascotDesc': 'Optional desktop companions: the original Little Sprout, the Datawhale whale and the original Lituan. It reads local state only; use the top button or the mascot launcher.',
       'settings.mascotPath': 'State file',
       'settings.privacy': 'The ledger lives in DSH’s local storage-domain. There is no telemetry and no external network call. The current DSH model is invoked only when you message or an authorised round runs.',
       'settings.footerNote': 'Settings are saved to the local ledger. Initial defaults come from plugin config.',
@@ -1397,10 +1400,12 @@ window.__ModuleLoader__.load({
       'settings.mascotTheme': 'Mascot character',
       'settings.mascotThemeSprout': 'Little Sprout (original)',
       'settings.mascotThemeDatawhale': 'Datawhale whale',
+      'settings.mascotThemeLituan': 'Lituan (original)',
       'settings.mascotThemeHint': 'Save to apply. If the mascot is running, it will restart with the new character. The top button starts or stops it at any time.',
       'settings.mascotRunning': 'Running',
       'settings.mascotStopped': 'Stopped',
       'settings.mascotDatawhaleNote': 'The Datawhale name and character belong to their respective rights holder. This redraw is based on the supplied reference and is intended for private or otherwise authorised use.',
+      'settings.mascotLituanNote': 'Lituan is an original star-chestnut creature. Its bounce, ear-acting and surprised moods are broad motion ideas only; no existing character design, palette or emblem is used.',
       'brief.title': 'Briefs and quadrants',
       'brief.subtitle': 'Today’s next steps, this week’s rhythm and the importance–urgency mix are calculated live from the same local ledger. No model is called.',
       'brief.viewLabel': 'Brief view',
@@ -1904,6 +1909,32 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function LituanGlyph(props) {
+      const size = props && props.size || 40
+      return h('svg', {
+        width: size, height: size, viewBox: '0 0 64 64', fill: 'none',
+        role: 'img', 'aria-label': props && props.label || 'Lituan',
+        style: { display: 'block', flex: 'none' },
+      },
+        h('path', { d: 'M50 43c6-2 8-7 6-11', stroke: '#C27444', strokeWidth: 2.4, strokeLinecap: 'round' }),
+        h('path', { d: 'M55 24l1.6 3.8 4 .5-3 2.7.8 4-3.4-2.2-3.5 2.2.7-4-3-2.7 4-.5L55 24Z', fill: '#FFCC5E' }),
+        h('path', { d: 'M18.5 25C17 15 20 10 24 7c5 3.5 6 10 5 17l-10.5 1ZM45.5 25C47 15 44 10 40 7c-5 3.5-6 10-5 17l10.5 1Z', fill: '#69C5A7', stroke: '#432A38', strokeWidth: 1.8, strokeLinejoin: 'round' }),
+        h('path', { d: 'M22 12c1.6 4 1.8 8 1 12M42 12c-1.6 4-1.8 8-1 12', stroke: '#A9E7CF', strokeWidth: 1.5, strokeLinecap: 'round' }),
+        h('ellipse', { cx: 32, cy: 39, rx: 22, ry: 19, fill: '#E79E5D', stroke: '#432A38', strokeWidth: 2.4 }),
+        h('ellipse', { cx: 32, cy: 45.5, rx: 15.3, ry: 11.3, fill: '#FFF1D3' }),
+        h('path', { d: 'M32 21l1.8 4.1 4.4.5-3.3 3 .9 4.4-3.8-2.4-3.8 2.4.9-4.4-3.3-3 4.4-.5L32 21Z', fill: '#FFCC5E' }),
+        h('circle', { cx: 24, cy: 36, r: 3, fill: '#432A38' }),
+        h('circle', { cx: 40, cy: 36, r: 3, fill: '#432A38' }),
+        h('circle', { cx: 24.9, cy: 35.1, r: .95, fill: '#FFFFFF' }),
+        h('circle', { cx: 40.9, cy: 35.1, r: .95, fill: '#FFFFFF' }),
+        h('ellipse', { cx: 17.5, cy: 42.5, rx: 2.5, ry: 1.6, fill: '#F78B78', opacity: .82 }),
+        h('ellipse', { cx: 46.5, cy: 42.5, rx: 2.5, ry: 1.6, fill: '#F78B78', opacity: .82 }),
+        h('path', { d: 'M29 44c1.6 2 4.4 2 6 0', stroke: '#432A38', strokeWidth: 2, strokeLinecap: 'round' }),
+        h('ellipse', { cx: 10, cy: 42, rx: 5, ry: 3.6, fill: '#C27444' }),
+        h('ellipse', { cx: 54, cy: 42, rx: 5, ry: 3.6, fill: '#C27444' })
+      )
+    }
+
     function SidebarIcon(props) {
       const size = Number(props && props.size) || 16
       return h('svg', {
@@ -2210,7 +2241,7 @@ window.__ModuleLoader__.load({
         const patch = {}
         numericKeys.forEach(function (key) { patch[key] = Number(form[key]) })
         boolKeys.forEach(function (key) { patch[key] = Boolean(form[key]) })
-        patch.mascotTheme = form.mascotTheme === 'datawhale' ? 'datawhale' : 'sprout'
+        patch.mascotTheme = ['sprout', 'datawhale', 'lituan'].indexOf(form.mascotTheme) >= 0 ? form.mascotTheme : 'sprout'
         const result = await props.runAction({ action: 'update_settings', patch: patch, lang: clientLang(t) })
         if (result) props.onClose()
       }
@@ -2272,7 +2303,7 @@ window.__ModuleLoader__.load({
               tx(t, state.mascot && state.mascot.running ? 'settings.mascotRunning' : 'settings.mascotStopped'))),
           h('p', { className: 'pa-modal-section-desc' }, tx(t, 'settings.mascotDesc')),
           h('div', { className: 'pa-theme-grid', role: 'group', 'aria-label': tx(t, 'settings.mascotTheme') },
-            ['sprout', 'datawhale'].map(function (theme) {
+            ['sprout', 'datawhale', 'lituan'].map(function (theme) {
               return h('button', {
                 key: theme, type: 'button', className: 'pa-theme-option',
                 'aria-pressed': form.mascotTheme === theme ? 'true' : 'false',
@@ -2281,13 +2312,16 @@ window.__ModuleLoader__.load({
                 h('span', { className: 'pa-theme-art' },
                   theme === 'sprout'
                     ? h(BrandGlyph, { size: 38, label: '', plain: true })
-                    : h(WhaleGlyph, { size: 40, label: '' })),
+                    : theme === 'datawhale'
+                      ? h(WhaleGlyph, { size: 40, label: '' })
+                      : h(LituanGlyph, { size: 40, label: '' })),
                 h('span', { className: 'pa-theme-copy' },
-                  h('span', { className: 'pa-theme-name' }, tx(t, theme === 'sprout' ? 'settings.mascotThemeSprout' : 'settings.mascotThemeDatawhale')),
-                  h('span', { className: 'pa-theme-meta' }, theme === 'datawhale' ? 'Datawhale' : 'Personal Agent')))
+                  h('span', { className: 'pa-theme-name' }, tx(t, theme === 'sprout' ? 'settings.mascotThemeSprout' : theme === 'datawhale' ? 'settings.mascotThemeDatawhale' : 'settings.mascotThemeLituan')),
+                  h('span', { className: 'pa-theme-meta' }, theme === 'datawhale' ? 'Datawhale' : theme === 'lituan' ? 'Original' : 'Personal Agent')))
             })
           ),
           h('p', { className: 'pa-settings-note' }, tx(t, 'settings.mascotThemeHint')),
+          h('p', { className: 'pa-settings-note' }, tx(t, 'settings.mascotLituanNote')),
           h('p', { className: 'pa-settings-note' }, tx(t, 'settings.mascotDatawhaleNote'))
         ),
         h('section', { className: 'pa-modal-section' },

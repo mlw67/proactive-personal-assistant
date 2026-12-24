@@ -20,12 +20,16 @@ Compatible with **DSH Desktop 0.3.0-rc.4**. The framework ships with an **empty 
 - **Contextual chat, safe Markdown and editable artifacts** — every expanded task has an inline conversation with the assistant; each notice can open its own. Messages carry a task/notice context tag into the same dedicated session and also appear in Assistant. Assistant replies render Markdown (lists, bold, strikethrough, `==highlight==`, `!!red risk!!`, `++green advice++`, tables, code and safe links) without executing raw HTML. Recorded task artifacts are listed under **Generated artifacts**: click to preview Markdown/text/image/PDF/XLSX (PDF via the browser's built-in viewer; built-in offline XLSX reader, first 200 rows × 30 columns per sheet); UTF-8 text/Markdown/code files up to 1 MB can be edited and saved in place with an mtime/size conflict guard. For XLSX, PDF and other binaries, send an instruction to the assistant, which edits in the workspace and reports back.
 - **A real workbench** — the sidebar **Personal Agent** panel has Overview, Briefs, Tasks, Notices, Decisions, Assistant and Settings views. It follows DSH light/dark theme tokens and reflows on narrow windows. All static labels are localised in Chinese and English.
 - **One dedicated assistant session** — `Personal Agent · 主动助理` has seven compact `pa_*` tools and a scoped guide. No plugin prompt or tool is injected into any other session.
-- **Desktop mascots, controlled from the plugin** — start or stop the mascot right from the Personal Agent header. Choose the original **Little Sprout** or the **Datawhale whale** in Settings; switching while running restarts it with the new character. Each has four animated states, a pending-count bubble, drag and position memory, click-to-focus DSH, a right-click menu and an optional Windows startup shortcut. It reads one local state projection; it never calls a model.
+- **Desktop mascots, controlled from the plugin** — start or stop the mascot right from the Personal Agent header. Choose the original **Little Sprout**, the **Datawhale whale** or the original **Lituan** in Settings; switching while running restarts it with the new character. Each has four animated states, a pending-count bubble, drag and position memory, click-to-focus DSH, a right-click menu and an optional Windows startup shortcut. It reads one local state projection; it never calls a model.
 - **Local and quiet** — everything is stored in DSH's local `storage-domain` (`personal_agent`). There is no telemetry, external network request, CDN dependency, third-party sprite or background daemon.
 
 ![Little Sprout states](docs/mascot-preview.png)
 
 ![Datawhale whale states](docs/mascot-preview-datawhale.png)
+
+![Lituan states](docs/mascot-preview-lituan.png)
+
+**Lituan (栗团)** is an original star-chestnut creature: round apricot body, cream face/belly, short teal leaf-bud ears, a golden four-point star crest and a star-tipped tail. It has no lightning-bolt tail, red circular cheeks or long rabbit ears, and it does not reproduce any existing character's silhouette, palette or emblem. Its animation borrows only broad performance grammar — an eager bounce, expressive ears, a thinking head-tilt, wide-eyed surprise, raised paws, a closed-eye smile and star confetti — and all 32 frames are drawn from shapes by this repository's script.
 
 ## Install
 
@@ -38,7 +42,7 @@ No ZIP download or `git clone` is needed:
 1. Open DeepSeek Harness → **Plugins** → **Add plugin** (top right).
 2. Paste the GitHub repository URL: <https://github.com/mlw67/proactive-personal-assistant> (`github:mlw67/proactive-personal-assistant` also works). Click **Install**. The default source is usually fine; if GitHub is slow, follow the dialog's option to switch mirrors. DSH installs and activates `dsh-proactive-personal-assistant` directly.
 3. Click **Personal Agent** in the left sidebar. You should see the blank “Give your first goal somewhere to grow” welcome, with no seeded tasks. A new session, **`Personal Agent · 主动助理`**, appears in the session list. If not, verify the plugin is enabled, then fully quit and reopen DSH.
-4. **Optional mascot** — open **Personal Agent** and use the **Start mascot / Stop mascot** button in the header, or switch between Little Sprout and the Datawhale whale in Settings. Manual launch (requires local source) is also available:
+4. **Optional mascot** — open **Personal Agent** and use the **Start mascot / Stop mascot** button in the header, or switch between Little Sprout, the Datawhale whale and original Lituan in Settings. Manual launch (requires local source) is also available:
    - Windows: double-click `mascot/start.cmd` (or `start.cmd --theme datawhale`).
    - macOS / Linux: run `sh mascot/start.sh` (needs Python 3.9+ with Tk).
    - Windows auto-start: run `powershell -ExecutionPolicy Bypass -File .\mascot\install-autostart.ps1`; add `-Remove` to undo.
@@ -97,7 +101,7 @@ Editable in the workbench and persisted in the local ledger:
 | Due-soon window | 24 hours |
 | Stale threshold | 2 days without update |
 | Daily focus | on, from 09:00 local time |
-| Mascot character | Little Sprout (original); selectable Datawhale whale |
+| Mascot character | Little Sprout (original); selectable Datawhale whale or original Lituan |
 
 Advanced users may set `workspaceDir`, `tickMs`, `mascotStatePath` and initial values in the installed profile's Cordis config. By default the assistant uses the first workspace reported by DSH. Initial config defaults are written once; later workbench edits stay in the ledger.
 
@@ -126,7 +130,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/AUTONOMY-PROTOCOL.md](do
 
 **Mozilla Public License 2.0 ([MPL-2.0](LICENSE))**.
 
-You may use, modify, commercially use and redistribute this framework, including in a larger work with independent plugins or proprietary modules. If you modify and distribute a file that is Covered Software — for example `client.js`, `lib/*.js` or `mascot/mascot.py` — that file must remain available under MPL-2.0 with source and licence notice for recipients. New independent files may use other terms as long as they do not restrict rights in the Covered Software. MPL-2.0 includes an express patent grant. All original artwork, including Little Sprout, is provided under the same licence in this repository; see [mascot/README.md](mascot/README.md) for replacement guidance.
+You may use, modify, commercially use and redistribute this framework, including in a larger work with independent plugins or proprietary modules. If you modify and distribute a file that is Covered Software — for example `client.js`, `lib/*.js` or `mascot/mascot.py` — that file must remain available under MPL-2.0 with source and licence notice for recipients. New independent files may use other terms as long as they do not restrict rights in the Covered Software. MPL-2.0 includes an express patent grant. All original artwork, including Little Sprout and Lituan, is provided under the same licence in this repository; see [mascot/README.md](mascot/README.md) for replacement guidance.
 
 **Datawhale whale note:** the Datawhale name, marks and character belong to Datawhale and their respective rights holder. They are not part of this project's copyright grant. The whale frames in this repository are a fan redraw based on the reference material you supplied; confirm and follow Datawhale's brand guidance before public redistribution or commercial use.
 

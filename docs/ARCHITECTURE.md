@@ -43,7 +43,7 @@ DSH Web page                        Client plugin (client.js)
   fetch(state/actions) ◀────────────▶ Host 路由（owner only for POST）
 
 Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
-  sprout | datawhale Tk PNG frames ◀─ Host 投影 / mascot-control spawn
+  sprout | datawhale | lituan Tk PNG frames ◀─ Host 投影 / mascot-control spawn
 ```
 
 ### Host 引擎
@@ -79,7 +79,7 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 
 - `lib/briefs.js`：根据任务记录计算今日简报、本周简报（周一到周日）和艾森豪威尔四象限；只读、不调用模型。`getUiState()` 的 `briefs` 字段来自它。
 - `lib/task-draft.js`：构造一段一次性模型提示并严格解析 JSON 草稿（`title`, `outcome`, `nextAction`, `acceptance`, `priority`, `due`, `tags`, `notes`）；不写账本。由 `plugin.js` 的 `draftTaskFromText()` 调用当前默认模型。
-- `lib/mascot-control.js`：用 argv 数组（不经 shell 拼接）启动本地 `mascot.py`，读取 `mascot.pid` 并只停止该 PID 指向的存活进程；`status/start/stop` 返回结构化结果。`--theme sprout|datawhale` 决定素材。
+- `lib/mascot-control.js`：用 argv 数组（不经 shell 拼接）启动本地 `mascot.py`，读取 `mascot.pid` 并只停止该 PID 指向的存活进程；`status/start/stop` 返回结构化结果。`--theme sprout|datawhale|lituan` 决定素材。
 - `lib/threads.js`：生成/解析任务与提醒的消息上下文前缀（`【任务 · T-001 · 标题】` / `【提醒 · N-0001 · 标题】`）。`readConsoleTranscript()` 用它把事件转成带 `context` 的消息行，并把前缀从显示文本中移除；旧版 `【标题 · T-001】` 仍能识别。一条用户消息后的助手回复继承同一上下文；自动唤醒消息不继承。
 - `lib/artifacts.js`：`previewArtifact()` 读取账本中某条 run 记录的产物（Markdown/文本/图片/PDF data URL，或内置 ZIP/XML 解析的 XLSX 前 200×30）；`saveArtifactText()` 仅允许 UTF-8 文本/Markdown/代码 ≤ 1 MB，以 mtime+size 冲突保护写回原路径。PDF/XLSX 等二进制只预览，不经浏览器写回。它不发起网络请求。
 
@@ -207,9 +207,9 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 | `staleDays` | 2 | 1–30 |
 | `digestEnabled` | true | 布尔 |
 | `digestHour` | 9 | 0–23 |
-| `mascotTheme`（运行时设置） | `sprout` | `sprout` 或 `datawhale`；仅存于 `global.settings`，在设置中修改 |
+| `mascotTheme`（运行时设置） | `sprout` | `sprout`、`datawhale` 或 `lituan`；仅存于 `global.settings`，在设置中修改 |
 
-上述数值/布尔设置也是工作台「设置」中的可改字段，存入 `global.settings` 后立即生效；超出范围的值被钳制，非数字被拒绝，`mascotTheme` 只接受 `sprout` / `datawhale`。**配置值只用于首次初始化**（`engine.initialize`）。之后修改界面设置会持久覆盖，不会因重载被配置改回。`workspaceDir`、`tickMs`、`mascotStatePath` 属于装载层，不存为运行时可改字段。
+上述数值/布尔设置也是工作台「设置」中的可改字段，存入 `global.settings` 后立即生效；超出范围的值被钳制，非数字被拒绝，`mascotTheme` 只接受 `sprout` / `datawhale` / `lituan`。**配置值只用于首次初始化**（`engine.initialize`）。之后修改界面设置会持久覆盖，不会因重载被配置改回。`workspaceDir`、`tickMs`、`mascotStatePath` 属于装载层，不存为运行时可改字段。
 
 默认工作区选择的理由：插件是 profile 级安装，本身不属于某个用户任务；DSH 的 workspace registry 列出了用户的当前工作区，若配置没写死，取第一项更符合「刚安装就能用」的目的。需要精确控制时请写 `workspaceDir`。
 
@@ -236,4 +236,4 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 - 增加模型工具：写入 `lib/tools.js`，保持作用域，更新 README 的 7 工具表与 `check-package.mjs` 数量断言。
 - 增加视图：在 `client.js` 的 tabs 数组加一项并实现内容组件；新增静态文案同时加到 `ZH` 与 `EN`。
 - 增加外部集成：不要在控制面直接硬编码凭据。优先做一个 Skill 或在 DSH 权限下由助理调用工具；任何外发/付费/删除都需要明确用户授权。
-- 换角色：替换 `mascot/assets/<theme>/<state>/frame-*.png`（当前 `sprout`、`datawhale`）；`mascot.py` 只依赖纯标准库。或改 `scripts/build_mascot_assets.py` 重新生成；`datawhale` 名称与角色归其权利人，见 README 许可说明。
+- 换角色：替换 `mascot/assets/<theme>/<state>/frame-*.png`（当前 `sprout`、`datawhale`、`lituan`）；`mascot.py` 只依赖纯标准库。或改 `scripts/build_mascot_assets.py` 重新生成；`lituan` 是与既有角色无关的原创星栗小兽，`datawhale` 名称与角色归其权利人，见 README 许可说明。

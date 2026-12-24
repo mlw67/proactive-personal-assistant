@@ -3,7 +3,7 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
-"""小芽 / Datawhale 小鲸 — the optional desktop companion for 主动式Personal agent 助理.
+"""小芽 / Datawhale 小鲸 / 栗团 — optional desktop companions for 主动式Personal agent 助理.
 
 Runtime requirements: Python 3.9+ and Tkinter (bundled with the standard
 Windows Python installer). All artwork is original and shipped as PNG frame
@@ -42,6 +42,7 @@ ASSETS_DIR = APP_DIR / "assets"
 THEMES = {
     "sprout": {"zh": "小芽", "en": "Little Sprout"},
     "datawhale": {"zh": "Datawhale 小精灵", "en": "Datawhale whale"},
+    "lituan": {"zh": "栗团", "en": "Lituan"},
 }
 STATE_NAMES = ("idle", "thinking", "alert", "happy")
 FRAME_MS = {"idle": 180, "thinking": 145, "alert": 135, "happy": 105}
@@ -603,10 +604,10 @@ def stop_existing() -> bool:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Little Sprout / Datawhale desktop mascot for Personal Agent")
+    parser = argparse.ArgumentParser(description="Little Sprout / Datawhale / Lituan desktop mascot for Personal Agent")
     parser.add_argument("--state", help="path to mascot-state.json (defaults to ~/.personal-agent/mascot-state.json)")
     parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="bubble and menu language")
-    parser.add_argument("--theme", choices=tuple(THEMES), default=None, help="mascot theme: sprout or datawhale")
+    parser.add_argument("--theme", choices=tuple(THEMES), default=None, help="mascot theme: sprout, datawhale or lituan")
     parser.add_argument("--stop", action="store_true", help="stop an already running mascot")
     args = parser.parse_args()
 

@@ -100,14 +100,17 @@ English overview: [README.en.md](README.en.md)
 
 其他 DSH 会话**零注入**：没有任何全局系统提示词，也没有多余的全局工具。
 
-### 7. 桌面小精灵：小芽与 Datawhale 专属小鲸
+### 7. 桌面小精灵：小芽、Datawhale 小鲸与原创栗团
 
 ![小芽四种状态：待机、思考、提醒、开心](docs/mascot-preview.png)
 
 ![Datawhale 小鲸四种状态：待机、思考、提醒、开心](docs/mascot-preview-datawhale.png)
 
-- **在插件里直接启停**：Personal Agent 顶部的「启动小精灵 / 关闭小精灵」按钮调用本机 Host 进程控制，不需要再手动开终端。设置里可切换「小芽（原创）」与「Datawhale 专属小精灵」；如果小精灵正在运行，保存后会自动以新形象重启。
-- 两个形象各 32 张 PNG 帧（共 64 张）。原创薄荷绿「小芽」未使用第三方角色；Datawhale 小鲸参考所提供 Datawhale 素材重绘，名称与角色权利归其权利人。
+![栗团四种状态：待机、思考、提醒、开心](docs/mascot-preview-lituan.png)
+
+- **在插件里直接启停**：Personal Agent 顶部的「启动小精灵 / 关闭小精灵」按钮调用本机 Host 进程控制，不需要再手动开终端。设置里可切换「小芽（原创）」「Datawhale 专属小精灵」与原创「栗团」；如果小精灵正在运行，保存后会自动以新形象重启。
+- **原创新角色「栗团」**：一只星栗小兽 —— 杏棕色圆身、奶油色脸/肚皮、青绿色叶芽短耳、额前四芒星和星尾。没有闪电形尾巴、红色圆腮或长兔耳，未复制任何既有角色的轮廓、配色或标志。它的动态只吸收通用的表演语汇：eager bounce、耳朵随情绪竖起/垂下、歪头思考、瞪圆眼惊讶、举爪闭眼笑和星屑；全部 32 帧由本仓库脚本从形状重新绘制，没有使用外部图片。
+- 三个形象各 32 张 PNG 帧（共 96 张）。原创薄荷绿「小芽」与「栗团」未使用第三方角色；Datawhale 小鲸参考所提供 Datawhale 素材重绘，名称与角色权利归其权利人。
 - 四种状态：`idle`（待机）、`thinking`（悬停）、`alert`（有待处理）、`happy`（点击或新消息）。
 - 有待处理事项时显示小气泡「有 N 件事等你～」；左键轻点把正在运行的 DSH 主窗口带到前台；右键菜单可打开 DSH、立即刷新或退出。
 - 可拖动，位置记忆；新消息到达会短暂开心并响铃。
@@ -137,7 +140,7 @@ English overview: [README.en.md](README.en.md)
 1. 打开 DeepSeek Harness → **插件（Plugins）** 页 → 右上角 **添加插件（Add plugin）**。
 2. 在输入框粘贴 GitHub 仓库地址：<https://github.com/mlw67/proactive-personal-assistant>（也可使用简写 `github:mlw67/proactive-personal-assistant`）。按界面提示点击 **安装**。安装源通常保留默认即可；如果 GitHub 连接不稳定，可按界面提示切换镜像源。DSH 会安装并激活 `dsh-proactive-personal-assistant`，无需 `npm install` 或手动复制文件。
 3. 安装完成后，点击左侧栏 **Personal Agent**。首次打开应是「把第一件想推进的事，交给我」的空白引导页——**没有任何示例任务或领域内容**。左侧会话列表会出现 **`Personal Agent · 主动助理`**。如果没有立即出现，确认插件处于启用状态，然后完全退出并重开 DSH 一次。
-4. **（可选）启动桌面小精灵**。打开左侧 **Personal Agent**，点顶部 **启动小精灵**；旁边的设置可切换小芽 / Datawhale 专属小精灵。以下手动方式仅作备用：
+4. **（可选）启动桌面小精灵**。打开左侧 **Personal Agent**，点顶部 **启动小精灵**；旁边的设置可切换小芽 / Datawhale 专属小精灵 / 原创栗团。以下手动方式仅作备用：
 
    - Windows（需先取得本地源码）：双击 `mascot/start.cmd`（也可以用 `start.cmd --theme datawhale` 指定形象）；
    - macOS / Linux：`sh mascot/start.sh`；
@@ -253,7 +256,7 @@ English overview: [README.en.md](README.en.md)
 4. **先读小快照**：`pa_snapshot` 默认不含完整事件日志；看任务给 `task_id`，需要列表才 `include:"tasks"`，避免把整本账塞进上下文。
 5. **状态推进是确定性代码**：到期、逾期、去重、预算、租约、回滚、待拍板恢复都在控制面完成，不依赖模型「自觉」维持循环。
 6. **唤醒输入极短**：自动唤醒只带当前任务、轮次、`run_id`、目标/验收/下一步和收尾要求，让助理用 `pa_snapshot` 现取，不塞历史对话。
-7. **资源体量小**：完整仓库约 1.5 MiB（含两套角色共 64 张帧、说明、测试与插图）；无需数据库或 Python 守护进程。
+7. **资源体量小**：完整仓库约 2.2 MiB（含三套角色共 96 张帧、说明、测试与插图）；无需数据库或 Python 守护进程。
 8. **按需的一次性模型调用**：「拆解草稿」只在点击按钮时调用一次，失败或超时给出明确提示；简报、四象限和任务编辑不花模型额度。
 
 ## 设置与配置
@@ -270,7 +273,7 @@ English overview: [README.en.md](README.en.md)
 | 即将到期提醒窗口 | 24 小时 | 距截止日结束不足此小时数时提示 |
 | 停滞阈值 | 2 天 | `doing` 任务多久没更新给提示 |
 | 每日聚焦 | 开启，09:00 起 | 当天到点且存在任务时生成一次 |
-| 小精灵形象 | 小芽（原创） | 可选小芽或 Datawhale 专属小精灵；保存时运行中会自动重启 |
+| 小精灵形象 | 小芽（原创） | 可选小芽、Datawhale 专属小精灵或原创栗团；保存时运行中会自动重启 |
 
 高级用户也可以在装好后的 profile 中覆盖 Cordis 配置（`workspaceDir`、`tickMs`、`mascotStatePath` 及上述初始默认值）。默认 `workspaceDir` 留空时会采用 DSH 工作区列表中的第一项；也可在配置中写死你希望助理工作的绝对路径。**初始默认值只在首次初始化时写入账本**，之后界面里的修改持久生效。字段、默认值与行为见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
@@ -302,7 +305,7 @@ proactive-personal-assistant/
 ├─ locale/{zh,en}.json          插件管理器显示标题、说明与详情文档路径
 ├─ icon.svg                     原创插件图标
 ├─ docs/                        DETAIL / 预览图 / 架构 / 协议 / 开发 / 详情
-├─ mascot/                      mascot.py + sprout/datawhale 两套 PNG 帧 + 启动、停止、自启脚本
+├─ mascot/                      mascot.py + sprout/datawhale/lituan 三套 PNG 帧 + 启动、停止、自启脚本
 ├─ scripts/                     素材生成、包完整性检查
 ├─ tests/                       Node 内置测试（控制面、规则、客户端注册）
 ├─ CHANGELOG.md / LICENSE / README*
@@ -354,7 +357,7 @@ node scripts/check-package.mjs
 - 你可以使用、修改、商业使用、再分发本框架；也可以把它与独立插件、专有模块组合成更大的作品。
 - 如果你修改并**分发**了本仓库原有的 MPL 文件（包括 `client.js`、`lib/*.js`、`mascot/mascot.py` 等），这些文件必须继续以 MPL-2.0 提供，并让接收者能够获得对应源码与许可证；不能只分发闭源的修改版。
 - 你新增的独立文件可以自行选择许可证；但不能移除或限制接收者对 MPL 覆盖部分的原有权利。
-- MPL-2.0 包含明确的专利授权。小芽图形、代码与仓库内全部原创素材在本仓库中统一按 MPL-2.0 提供；替代角色说明见 [mascot/README.md](mascot/README.md)。
+- MPL-2.0 包含明确的专利授权。小芽、栗团图形、代码与仓库内全部原创素材在本仓库中统一按 MPL-2.0 提供；替代角色说明见 [mascot/README.md](mascot/README.md)。
 - **Datawhale 专属小鲸的特别说明**：Datawhale 名称、标识与该角色形象的相关权利归 Datawhale 及其权利人所有，不属于本项目版权人的授权范围。仓库里的 Datawhale 小鲸帧是依据你提供的参考素材重新绘制的同人素材，仅按原用途提供；如需公开再分发或商业使用，请先确认并遵守 Datawhale 的品牌规范。
 
 > 历史说明：最初发布的 `v1.0.0` 使用 MIT 许可证。根据维护者决定，自 `v1.0.1` 起本项目改用 MPL-2.0。按 MIT 已取得的 `v1.0.0` 副本仍可依其原 MIT 许可继续使用；此后的版本与修改按 MPL-2.0 分发。
