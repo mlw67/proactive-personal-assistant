@@ -15,7 +15,8 @@ window.__ModuleLoader__.load({
     const PANEL_ID = 'personal-agent'
     const STATE_ROUTE = 'personal-agent/state'
     const ACTION_ROUTE = 'personal-agent/actions'
-    const VERSION = '1.1.0'
+    const VERSION = '1.2.0'
+    const LITUAN_ICON_DATA = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIQAAACKCAYAAABrTuLXAAAER0lEQVR42u2dP2gUQRTGJ2qhndcEUdRCG4WkiHpYqJVBEBE1ZVIIprFSsRBMbTpJrLWwiOWhWAiSLtp4xhQRYmOjQhAF09qEs7vMyT72vb2Z29m9369alr3LHHz5vn3z1zkAAAAAAAAAAAAAAIB0GUmtQWeOn+tYnv/49f0I7Q/HLv4nAEGAyJ7UbPbt1GXTZy+1XKds+616+3EIQBBQoSrjz4P5rm02Jk91728tfzLa75uBvb1LMVGV9uMQgCCgBpERihj22081kUL7cQhAEIAgAEEAggA3NGMZjRv7wn9pq4JtHmD7cQhAEFDRyFDx63D2/dEfmbfbL6a6183p4kPMfmeU/52h2unTnG4xlgFEBhAZgWNCekZhy0PdThwCEATULDI09puCLVelnTgEIAhAEIAgAEEAggAEAQgCEAQgCEAQgCAAQQCCAMfwdw2xbhvohEmw7YW7OAQQGUBkVIvmvcXcZ1TrKczxofi7FYwVHAIQBFQ0MmaPjXav168+zLbld4+K/4Hva4U/qokhKVZSjhIcAhAEVCgypJgYfz3fvX7WCLSL4ZGJ4FGiiRU/SmJUQDgEIAhw9d3J9tbGSicrJtqrd3Zs9vSTuPERuSpJeZMQHAIQBFQoMvwhaT8OolcZBy7sXP9cKSUy2GMKiAwgMmzb/QnjEbNbI+VUEyVVHCnEBw4BCAISiQxxV1hpTCFlIkdGWfGBQwCCAFezSbZ+h5KPpnMpiqcLM6Dai66MdSX9xAoOAQgCSqwyzOdNKCqO5vm53Gf6mnxrrCz8KiD22pCe5YSfl7KfGZspHB84BCAIGHCV0fmw0LHYKRRk/eXO9fj1zChpjs2YjpfCIQBBwAAiw68mVDGxvDv7/uRabvXhVxB+xXHx7JXsz+4/GuZH+t/j2XXvCYCt/PaIv327cMXhn/wqVR84BCAIKDEyNJ1OYnxI9miMkp4OqFDRoMF7q+/tgFJ81vzbt21LBb2OKRwCiAwoMTLMYxNWjG/a1pjw7fS/DhzTfVWU+B1HMX67c4pzz1s4BBAZMNQzpoQ3fLdXiI+/3+LGhKKdm8/zh+MPTpzEIYDIACIjYkwI0aB6GxfioK+YkOLg5lxufGyubZQeHzgEIAgIGBn+rJvmtMvtpJI6SVLbji81/Pi49viLcQfdFg4BRAakVmVI8QFuICvBNdWTdSgchwAEAQPomLIuGdNUKMOMX1m8un/CZXVwaYb4WcoHRAbUYCzD2sE1zDFhnQnGhiFAZICr7+bnzjqJVzMUnhjSkLc1JvznQ+0rhUMAgoAaRIbT7NGUcHyEiolDt5+y+TkQGeCYZKs+O0PairBntXUC8eHHhFQRpBYTOAQgCKjZuoyeKFn9nXmOtr/PUux1FpqZSNbxCClicAhAEODomCpacZjtXbFZel8RFqhtnP0NRAYQGVGPE3IRJgBXvW04BCAIAAAAAAAAAAAAqBH/AHoSnZXyjF0UAAAAAElFTkSuQmCC'
     const XLSX_PREVIEW_ROWS = 200
     const XLSX_PREVIEW_COLS = 30
 
@@ -889,7 +890,7 @@ window.__ModuleLoader__.load({
       'settings.console': '助理会话',
       'settings.session': '会话 ID',
       'settings.mascot': '桌面小精灵',
-      'settings.mascotDesc': '可选桌面伙伴：原创「小芽」、Datawhale 专属小精灵与原创「栗团」。状态只从本机读取；可用顶部按钮或 mascot 启动脚本运行。',
+      'settings.mascotDesc': '可选桌面伙伴：原创「小芽」、Datawhale 专属小精灵与原创像素精灵「栗团」。状态只从本机读取；可用顶部按钮或 mascot 启动脚本运行。',
       'settings.mascotPath': '状态文件',
       'settings.privacy': '账本只写入 DSH 本地 storage-domain；插件没有遥测、没有外部网络请求。只有在主动轮次或你发消息时才调用 DSH 当前模型。',
       'settings.footerNote': '设置保存到本地账本。初始默认值来自插件配置。',
@@ -939,12 +940,12 @@ window.__ModuleLoader__.load({
       'settings.mascotTheme': '精灵形象',
       'settings.mascotThemeSprout': '小芽（原创）',
       'settings.mascotThemeDatawhale': 'Datawhale 专属小精灵',
-      'settings.mascotThemeLituan': '栗团（原创）',
+      'settings.mascotThemeLituan': '栗团（像素原创）',
       'settings.mascotThemeHint': '保存后生效；如果小精灵正在运行，会自动用新形象重启。顶部按钮可随时启动或关闭。',
       'settings.mascotRunning': '运行中',
       'settings.mascotStopped': '未启动',
       'settings.mascotDatawhaleNote': 'Datawhale 名称与角色形象权属归其权利人；此造型参考你提供的素材重绘，仅作私人与获准范围内的使用。',
-      'settings.mascotLituanNote': '栗团是原创星栗小兽：只借鉴弹跳、耳动、惊讶等通用动态语汇，不使用任何既有角色的形象、配色或标志。',
+      'settings.mascotLituanNote': '栗团是原创像素星耳兔：蜜杏色绒毛、草莓色长耳尖、薄荷星发夹与奶油肚皮。32 帧像素逐帧绘制，不复用任何既有角色的轮廓、配色或标志。',
       'brief.title': '简报与四象限',
       'brief.subtitle': '今天的下一步、本周的节奏、任务的重要与紧急程度，都从同一份本地账本实时计算，不调用模型。',
       'brief.viewLabel': '简报视图',
@@ -1400,12 +1401,12 @@ window.__ModuleLoader__.load({
       'settings.mascotTheme': 'Mascot character',
       'settings.mascotThemeSprout': 'Little Sprout (original)',
       'settings.mascotThemeDatawhale': 'Datawhale whale',
-      'settings.mascotThemeLituan': 'Lituan (original)',
+      'settings.mascotThemeLituan': 'Lituan (pixel original)',
       'settings.mascotThemeHint': 'Save to apply. If the mascot is running, it will restart with the new character. The top button starts or stops it at any time.',
       'settings.mascotRunning': 'Running',
       'settings.mascotStopped': 'Stopped',
       'settings.mascotDatawhaleNote': 'The Datawhale name and character belong to their respective rights holder. This redraw is based on the supplied reference and is intended for private or otherwise authorised use.',
-      'settings.mascotLituanNote': 'Lituan is an original star-chestnut creature. Its bounce, ear-acting and surprised moods are broad motion ideas only; no existing character design, palette or emblem is used.',
+      'settings.mascotLituanNote': 'Lituan is an original pixel-art star bunny: honey-apricot fur, strawberry-tipped long ears, a mint star clip and cream belly. All 32 frames are drawn pixel by pixel; no existing character silhouette, palette or emblem is reused.',
       'brief.title': 'Briefs and quadrants',
       'brief.subtitle': 'Today’s next steps, this week’s rhythm and the importance–urgency mix are calculated live from the same local ledger. No model is called.',
       'brief.viewLabel': 'Brief view',
@@ -1911,28 +1912,11 @@ window.__ModuleLoader__.load({
 
     function LituanGlyph(props) {
       const size = props && props.size || 40
-      return h('svg', {
-        width: size, height: size, viewBox: '0 0 64 64', fill: 'none',
-        role: 'img', 'aria-label': props && props.label || 'Lituan',
-        style: { display: 'block', flex: 'none' },
-      },
-        h('path', { d: 'M50 43c6-2 8-7 6-11', stroke: '#C27444', strokeWidth: 2.4, strokeLinecap: 'round' }),
-        h('path', { d: 'M55 24l1.6 3.8 4 .5-3 2.7.8 4-3.4-2.2-3.5 2.2.7-4-3-2.7 4-.5L55 24Z', fill: '#FFCC5E' }),
-        h('path', { d: 'M18.5 25C17 15 20 10 24 7c5 3.5 6 10 5 17l-10.5 1ZM45.5 25C47 15 44 10 40 7c-5 3.5-6 10-5 17l10.5 1Z', fill: '#69C5A7', stroke: '#432A38', strokeWidth: 1.8, strokeLinejoin: 'round' }),
-        h('path', { d: 'M22 12c1.6 4 1.8 8 1 12M42 12c-1.6 4-1.8 8-1 12', stroke: '#A9E7CF', strokeWidth: 1.5, strokeLinecap: 'round' }),
-        h('ellipse', { cx: 32, cy: 39, rx: 22, ry: 19, fill: '#E79E5D', stroke: '#432A38', strokeWidth: 2.4 }),
-        h('ellipse', { cx: 32, cy: 45.5, rx: 15.3, ry: 11.3, fill: '#FFF1D3' }),
-        h('path', { d: 'M32 21l1.8 4.1 4.4.5-3.3 3 .9 4.4-3.8-2.4-3.8 2.4.9-4.4-3.3-3 4.4-.5L32 21Z', fill: '#FFCC5E' }),
-        h('circle', { cx: 24, cy: 36, r: 3, fill: '#432A38' }),
-        h('circle', { cx: 40, cy: 36, r: 3, fill: '#432A38' }),
-        h('circle', { cx: 24.9, cy: 35.1, r: .95, fill: '#FFFFFF' }),
-        h('circle', { cx: 40.9, cy: 35.1, r: .95, fill: '#FFFFFF' }),
-        h('ellipse', { cx: 17.5, cy: 42.5, rx: 2.5, ry: 1.6, fill: '#F78B78', opacity: .82 }),
-        h('ellipse', { cx: 46.5, cy: 42.5, rx: 2.5, ry: 1.6, fill: '#F78B78', opacity: .82 }),
-        h('path', { d: 'M29 44c1.6 2 4.4 2 6 0', stroke: '#432A38', strokeWidth: 2, strokeLinecap: 'round' }),
-        h('ellipse', { cx: 10, cy: 42, rx: 5, ry: 3.6, fill: '#C27444' }),
-        h('ellipse', { cx: 54, cy: 42, rx: 5, ry: 3.6, fill: '#C27444' })
-      )
+      return h('img', {
+        src: LITUAN_ICON_DATA, width: size, height: Math.round(size * 138 / 132),
+        alt: props && props.label || 'Lituan', draggable: false,
+        style: { display: 'block', flex: 'none', imageRendering: 'pixelated', objectFit: 'contain' },
+      })
     }
 
     function SidebarIcon(props) {
@@ -2317,7 +2301,7 @@ window.__ModuleLoader__.load({
                       : h(LituanGlyph, { size: 40, label: '' })),
                 h('span', { className: 'pa-theme-copy' },
                   h('span', { className: 'pa-theme-name' }, tx(t, theme === 'sprout' ? 'settings.mascotThemeSprout' : theme === 'datawhale' ? 'settings.mascotThemeDatawhale' : 'settings.mascotThemeLituan')),
-                  h('span', { className: 'pa-theme-meta' }, theme === 'datawhale' ? 'Datawhale' : theme === 'lituan' ? 'Original' : 'Personal Agent')))
+                  h('span', { className: 'pa-theme-meta' }, theme === 'datawhale' ? 'Datawhale' : theme === 'lituan' ? 'Pixel art' : 'Personal Agent')))
             })
           ),
           h('p', { className: 'pa-settings-note' }, tx(t, 'settings.mascotThemeHint')),

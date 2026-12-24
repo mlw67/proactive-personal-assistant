@@ -236,4 +236,4 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 - 增加模型工具：写入 `lib/tools.js`，保持作用域，更新 README 的 7 工具表与 `check-package.mjs` 数量断言。
 - 增加视图：在 `client.js` 的 tabs 数组加一项并实现内容组件；新增静态文案同时加到 `ZH` 与 `EN`。
 - 增加外部集成：不要在控制面直接硬编码凭据。优先做一个 Skill 或在 DSH 权限下由助理调用工具；任何外发/付费/删除都需要明确用户授权。
-- 换角色：替换 `mascot/assets/<theme>/<state>/frame-*.png`（当前 `sprout`、`datawhale`、`lituan`）；`mascot.py` 只依赖纯标准库。或改 `scripts/build_mascot_assets.py` 重新生成；`lituan` 是与既有角色无关的原创星栗小兽，`datawhale` 名称与角色归其权利人，见 README 许可说明。
+- 换角色：替换 `mascot/assets/<theme>/<state>/frame-*.png`（当前 `sprout`、`datawhale`、`lituan`）；`mascot.py` 只依赖纯标准库。或改 `scripts/build_mascot_assets.py` 重新生成；其中 `lituan` 由 `scripts/lituan_pixel.py` 在 44×46 逻辑像素网格上逐帧绘制并用最近邻放大（`idle`/`thinking`/`alert`/`happy` 各 8 帧），设置页图标由 `client.js` 内嵌同一份 132×138 PNG 并校验一致；`lituan` 是与既有角色无关的原创像素星耳兔，`datawhale` 名称与角色归其权利人，见 README 许可说明。

@@ -1,6 +1,16 @@
 # 验证记录
 
-日期：2026-12-24。当前对象：`dsh-proactive-personal-assistant@1.1.0`。
+日期：2026-12-25。当前对象：`dsh-proactive-personal-assistant@1.2.0`。
+
+## 1.2.0：把「栗团」重新设计为原创像素风星耳兔
+
+- 用户反馈旧版平滑矢量栗团「没有美学」且希望是像素风、近似活泼长耳/电气小宠的宠物精灵。v1.2.0 完全退役旧平滑造型（`scripts/build_mascot_assets.py` 删除旧 `draw_lituan` 及全部旧常量）；新角色是原创像素星耳兔：蜜杏色绒毛（#FFC98F）、草莓色耳尖（#EE7786）、粉内耳、薄荷星发夹（#63D6C2）、奶油肚皮与绒尾、深梅色轮廓（#35243C）。借鉴的是长耳、腮红、弹跳与电气星屑等通用表演语汇，没有复用其他角色的图片、名称、标志或专属配色。
+- 新增 `scripts/lituan_pixel.py`（MPL-2.0，仅开发时使用 Pillow）：在 44×46 逻辑像素网格上以 PIL 低分辨率离散像素绘制，`NEAREST` 4× 输出 176×184；`icon.png` 以 3× 最近邻输出 132×138，保留硬朗像素块而非矢量放大。旧 Lituan 32 帧和 `icon.png` 全部被新像素帧替换。
+- 动作逐帧重做：`idle` 呼吸起伏、耳尖轻摆、第 5–6 帧闭眼；`thinking` 右耳外倾、目光朝上、嘴边短线与漂浮薄荷/金色星点；`alert` 双耳竖直、瞪圆眼、O 形嘴（粉舌）、像素感叹号；`happy` 八帧 4 逻辑像素弹跳、举爪、闭眼张嘴笑、星屑。预览卡 `docs/mascot-preview-lituan.png` 改为淡奶油卡片 + 像素点装饰 + 半透明椭圆投影。
+- 设置页主题卡图标改为新像素兔：`client.js` 内嵌与 `mascot/assets/lituan/icon.png` 一致的 data URL 并用 `image-rendering: pixelated` 展示；`npm run check` 断言内嵌 base64 与文件一致、像素模块含 NEAREST、旧 `draw_lituan` 不回归。
+- 真实桌面验证：用 `createMascotController(...).start('lituan','zh')` + 临时 home 启动窗口，窗口标题「栗团 · 主动式Personal agent 助理」，Pillow 抓屏确认像素兔、长耳草莓尖、薄荷星夹、薄荷/金粒子、像素感叹号与气泡、透明窗口显示清晰；capture 两张不同帧确认动画；随后 `stop` 返回 stopped，测试目录清理。
+- 隔离 DSH 0.3.0-rc.4 `web` profile + 无头 Chrome 实测 v1.2.0：`health.hostVersion === '1.2.0'`；设置中三张主题卡显示新的「栗团（像素原创） / Pixel art」图标，`img.naturalWidth=132`、`naturalHeight=138`、computed `imageRendering='pixelated'`；新说明文案正确显示；无旧 Host 警告。
+- 本地检查：`npm test` **36/36 通过**；`npm run check` 通过（3 themes / 96 mascot frames，新增像素/图标断言）；`npm pack --dry-run` 140 文件，约 1.14 MiB（解压约 1.55 MiB），无缓存。其他用户数据未改写。
 
 ## 1.1.0：原创星栗小兽「栗团」
 
@@ -44,11 +54,11 @@
 - 再次执行 `node --check`（Host/Client 源码）、`python -m py_compile`、`npm test`（15/15）与 `npm run check`：全部通过。
 - 此版本不改变运行时任务/提醒/自动推进/UI 逻辑；未发现需要修复的功能缺陷。CI 已调整为仅在 `main` 分支 push 与 pull request 时触发，避免打 tag 时重复跑同一提交。
 
-## 自动化检查（v1.1.0）
+## 自动化检查（v1.2.0）
 
 - `npm test`：**36/36** 通过（普通 Node，不依赖安装任何包）。
-- `npm run check`：通过。检查版本一致（`pkg.version`、`PLUGIN_VERSION`、`client VERSION`）、包清单/导出、bundle patch、许可证/源码头、本地化元数据、详情图、原创图标、三主题共 96 帧小精灵素材、脚本不依赖 Pillow、无原领域任务内容。
-- `npm pack --dry-run`：140 个文件，打包大小约 **1.68 MiB**，解压约 **2.09 MiB**；无 `node_modules`、`__pycache__` 或 `.tmp`。
+- `npm run check`：通过。检查版本一致（`pkg.version`、`PLUGIN_VERSION`、`client VERSION`）、包清单/导出、bundle patch、许可证/源码头、本地化元数据、详情图、原创图标、三主题共 96 帧小精灵素材、像素生成器 NEAREST 约束与设置页图标同步、脚本不依赖 Pillow、无原领域任务内容。
+- `npm pack --dry-run`：140 个文件，打包大小约 **1.14 MiB**，解压约 **1.55 MiB**；无 `node_modules`、`__pycache__` 或 `.tmp`。
 - `python -m py_compile mascot/mascot.py scripts/build_mascot_assets.py`：通过。
 
 ## DSH 0.3.0-rc.4 隔离装载

@@ -29,7 +29,9 @@ Compatible with **DSH Desktop 0.3.0-rc.4**. The framework ships with an **empty 
 
 ![Lituan states](docs/mascot-preview-lituan.png)
 
-**Lituan (栗团)** is an original star-chestnut creature: round apricot body, cream face/belly, short teal leaf-bud ears, a golden four-point star crest and a star-tipped tail. It has no lightning-bolt tail, red circular cheeks or long rabbit ears, and it does not reproduce any existing character's silhouette, palette or emblem. Its animation borrows only broad performance grammar — an eager bounce, expressive ears, a thinking head-tilt, wide-eyed surprise, raised paws, a closed-eye smile and star confetti — and all 32 frames are drawn from shapes by this repository's script.
+**Lituan (栗团)** is a redesigned original **pixel-art star bunny**: honey-apricot fur, strawberry-tipped long ears, a mint star hair clip, cream belly and a round pom tail. It is drawn pixel by pixel on a 44 × 46 logical grid, nearest-neighbour scaled 4× for frames and 3× to a crisp 132 × 138 icon. The character, palette and ears are original; no external images or existing character assets are used.
+
+The animation borrows only broad performance grammar — perked or tilted mood ears, a light bouncy rhythm, a thinking head-tilt, wide-eyed surprise, raised paws and star confetti. All 32 frames are built by `scripts/lituan_pixel.py`: breathing and blinking at idle, one ear tilted with drifting sparks while thinking, upright ears with wide eyes and a pixel `!` for alerts, and an eight-frame star-confetti jump when happy.
 
 ## Install
 
@@ -101,7 +103,7 @@ Editable in the workbench and persisted in the local ledger:
 | Due-soon window | 24 hours |
 | Stale threshold | 2 days without update |
 | Daily focus | on, from 09:00 local time |
-| Mascot character | Little Sprout (original); selectable Datawhale whale or original Lituan |
+| Mascot character | Little Sprout (original); selectable Datawhale whale or original pixel-art Lituan |
 
 Advanced users may set `workspaceDir`, `tickMs`, `mascotStatePath` and initial values in the installed profile's Cordis config. By default the assistant uses the first workspace reported by DSH. Initial config defaults are written once; later workbench edits stay in the ledger.
 
