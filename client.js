@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
     const PANEL_ID = 'personal-agent'
     const STATE_ROUTE = 'personal-agent/state'
     const ACTION_ROUTE = 'personal-agent/actions'
-    const VERSION = '1.0.3'
+    const VERSION = '1.0.4'
     const XLSX_PREVIEW_ROWS = 200
     const XLSX_PREVIEW_COLS = 30
 
@@ -549,6 +549,9 @@ window.__ModuleLoader__.load({
 .pa-artifact-markdown { max-height:52vh; overflow:auto; padding:14px 16px; border:0.5px solid var(--pa-border); border-radius:12px; background:var(--pa-base); font-size:14px; line-height:1.72; }
 .pa-artifact-image-wrap { display:flex; justify-content:center; padding:4px; background:var(--pa-base); border:0.5px solid var(--pa-border); border-radius:12px; }
 .pa-artifact-image { display:block; max-width:100%; max-height:55vh; border-radius:8px; }
+.pa-artifact-pdf-wrap { overflow:hidden; border:0.5px solid var(--pa-border); border-radius:12px; background:var(--pa-base); }
+.pa-artifact-pdf { display:block; width:100%; height:58vh; min-height:320px; border:0; background:var(--pa-base); }
+.pa-artifact-badge { display:inline-flex; align-items:center; gap:3px; height:20px; padding:0 6px; border-radius:999px; background:color-mix(in srgb, var(--pa-accent) 10%, transparent); color:var(--pa-accent); font-size:10px; line-height:1; font-weight:600; }
 .pa-artifact-sheet-tabs { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:7px; }
 .pa-artifact-sheet-tab { padding:5px 10px; border:0.5px solid var(--pa-border); border-radius:8px; background:var(--pa-card); color:var(--pa-text-2); font:inherit; font-size:11.5px; line-height:1.5; cursor:pointer; }
 .pa-artifact-sheet-tab[aria-selected="true"] { border-color:var(--pa-accent); color:var(--pa-accent); background:color-mix(in srgb, var(--pa-accent) 8%, var(--pa-card)); font-weight:600; }
@@ -1051,6 +1054,8 @@ window.__ModuleLoader__.load({
       'artifacts.sheets': '工作表',
       'artifacts.xlsxHint': '只读预览：显示每个工作表前 {rows} 行、{cols} 列；需要改单元格可让助理处理。',
       'artifacts.previewAlt': '产物图片预览',
+      'artifacts.countShort': '{n} 个产物',
+      'artifacts.pdfHint': 'PDF 由浏览器内置查看器只读预览；需要改内容可让助理处理。',
       'host.restartRequired': '插件界面已更新，但正在运行的 DSH Host 仍是旧版本。请完全退出并重新打开 DeepSeek Harness；只刷新页面不够。',
       'host.outdatedAction': '这个操作需要新版 Host。请完全退出并重新打开 DeepSeek Harness 后再试。',
       'event.artifact_saved': '保存了产物修改：{name}',
@@ -1508,6 +1513,8 @@ window.__ModuleLoader__.load({
       'artifacts.sheets': 'Sheets',
       'artifacts.xlsxHint': 'Read-only preview: first {rows} rows × {cols} columns of each sheet. Ask the assistant to change cells.',
       'artifacts.previewAlt': 'Artifact image preview',
+      'artifacts.countShort': '{n} artifact(s)',
+      'artifacts.pdfHint': 'PDF is previewed read-only by the built-in browser viewer. Ask the assistant to change its content.',
       'host.restartRequired': 'The plugin interface updated, but the running DSH Host is still on an older version. Fully quit and reopen DeepSeek Harness — refreshing the page is not enough.',
       'host.outdatedAction': 'This action needs a newer Host. Fully quit and reopen DeepSeek Harness, then try again.',
       'event.artifact_saved': 'Saved artifact changes: {name}',
@@ -2562,6 +2569,13 @@ window.__ModuleLoader__.load({
                   }))
                 }))) : h('p', { className: 'pa-artifact-note' }, tx(t, 'artifacts.sheetEmpty'))),
             h('p', { className: 'pa-artifact-note' }, tx(t, 'artifacts.xlsxHint', { rows: XLSX_PREVIEW_ROWS, cols: XLSX_PREVIEW_COLS })))
+        } else if (data.preview === 'pdf') {
+          preview = h('div', { className: 'pa-artifact-pdf-wrap' },
+            h('iframe', {
+              className: 'pa-artifact-pdf', src: data.dataUrl, title: data.name || tx(t, 'artifacts.modalTitle'),
+              'aria-label': data.name || tx(t, 'artifacts.modalTitle'),
+            }),
+            h('p', { className: 'pa-artifact-note', style: { padding: '7px 9px' } }, tx(t, 'artifacts.pdfHint')))
         } else if (data.preview === 'image') {
           preview = h('div', { className: 'pa-artifact-image-wrap' }, h('img', { className: 'pa-artifact-image', src: data.dataUrl, alt: data.name || tx(t, 'artifacts.previewAlt') }))
         } else if (data.preview === 'too-large') {
@@ -2670,6 +2684,7 @@ window.__ModuleLoader__.load({
               h(StatusPill, { status: task.status, t: t }),
               h(TaskDue, { task: task, t: t }),
               h(AutoTag, { task: task, t: t }),
+              artifacts.length ? h('span', { className: 'pa-artifact-badge' }, h(Icon, { name: 'file', size: 11 }), tx(t, 'artifacts.countShort', { n: artifacts.length })) : null,
               (task.tags || []).slice(0, 3).map(function (tag) { return h('span', { key: tag, className: 'pa-tag' }, tag) })
             ),
             h('span', { className: 'pa-task-next', 'data-empty': task.nextAction ? 'false' : 'true' },

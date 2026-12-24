@@ -14,7 +14,7 @@ npm run check
 - `tests/task-draft.test.mjs`：自然语言提示词、代码块 JSON 解析、无效/缺失字段归一化、稳定错误码。
 - `tests/mascot-control.test.mjs`：路径解析、Windows/非 Windows Python 候选、存活检查、主题校验，以及不真正启动 GUI 的状态测试。
 - `tests/threads.test.mjs`：任务/提醒上下文前缀的生成与解析、标题含 ` · `、旧版任务前缀与普通聊天消息兼容。
-- `tests/artifacts.test.mjs`：用真实 XLSX fixture 测试多工作表、日期/布尔/换行单元格解析；文本预览/保存/冲突保护、二进制不可直接编辑、缺失文件与路径解析。
+- `tests/artifacts.test.mjs`：用真实 XLSX fixture 测试多工作表、日期/布尔/换行单元格解析；PDF 只读 data URL 预览；文本预览/保存/冲突保护、二进制不可直接编辑、缺失文件与路径解析。
 - `tests/client.test.mjs`：用假的 React 与模块加载器执行浏览器入口，确认 id 与包名一致、注入两个 slot、词典有 `zh`/`en`、静态与动态文案键在两种语言都存在；并用假 React 树检查 Markdown 的加粗、删除线、高亮、红绿强调、列表、表格、安全链接、拒绝危险协议与原始 HTML 不注入。它不声称已完成真实浏览器渲染。
 - `scripts/check-package.mjs`：manifest、版本一致、许可证/源码头、导出、bundle patch、包文件覆盖、locale、详情图/图标尺寸与静态约束、`sprout`/`datawhale` 各 4×8 帧、非标准库依赖、无原项目领域内容。
 
@@ -54,6 +54,7 @@ Node 内置的 `node:test` 不提供浏览器 DOM；渲染层的实际外观与�
 - [ ] 展开任务看到「生成产物」与「和助理说这件事」；发送后消息有任务上下文标签，刷新/切到提醒后仍在；不发送不会调用模型。
 - [ ] 每条提醒的「和助理聊聊」可展开，发送后 `messages[].context.kind === 'notice'` 且与任务消息在同一专属会话；`GET state` 不显示原始上下文前缀。
 - [ ] 任务详情依次打开文本/Markdown/图片/XLSX 产物：Markdown 应显示加粗、删除线、==高亮==、!!红色!!、++绿色++、列表和表格；图片可显示；XLSX 可切工作表看表格。缺失的产物给出明确错误而非崩溃。
+- [ ] PDF 产物在预览模态内由浏览器内置查看器显示；折叠的任务行显示「N 个产物」角标；PDF/XLSX 可通过「发给助理」请求修改，文本/Markdown/代码可直接修改保存。
 - [ ] 对文本/Markdown 产物直接修改并保存：原路径文件内容更新、`artifact_saved` 事件出现；伪造旧 mtime/size 保存被拒绝为 `ARTIFACT_CONFLICT`；`artifact_preview` 传入不在 run.artifacts 的 task/run/index 返回 `ARTIFACT_NOT_FOUND`。
 - [ ] XLSX/二进制在「让助理修改这份产物」输入要求并发送：切到助理标签，消息含产物路径与任务上下文，不直接覆盖文件。
 - [ ] 助理回复中有 Markdown 时按格式渲染（不需要第三方库），原始 `<img ...>` 不会变成 DOM。

@@ -12,6 +12,7 @@ import {
 } from '../lib/artifacts.js'
 
 const fixture = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'artifact-sample.xlsx')
+const fixturePdf = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'artifact-sample.pdf')
 
 test('XLSX preview reads multiple sheets, dates, booleans and multiline cells', async () => {
   const preview = await previewArtifact(fixture)
@@ -24,6 +25,17 @@ test('XLSX preview reads multiple sheets, dates, booleans and multiline cells', 
   assert.deepEqual(preview.sheets[0].rows[1], ['试点方案', '清晰可读', '2026-12-30', 'TRUE', '第一行\n第二行'])
   assert.equal(preview.sheets[1].rows[2][0], '数据缺失')
   assert.equal(parseXlsx(await readFile(fixture)).length, 2)
+})
+
+test('PDF preview is read-only and returns an embeddable application/pdf data URL', async () => {
+  const preview = await previewArtifact(fixturePdf)
+  assert.equal(preview.ok, true)
+  assert.equal(preview.kind, 'pdf')
+  assert.equal(preview.preview, 'pdf')
+  assert.equal(preview.editable, false)
+  assert.match(preview.dataUrl, /^data:application\/pdf;base64,/)
+  const decoded = Buffer.from(preview.dataUrl.split(',')[1], 'base64')
+  assert.equal(decoded.subarray(0, 5).toString(), '%PDF-')
 })
 
 test('text preview supports inline edits with an optimistic conflict guard', async () => {
@@ -58,7 +70,8 @@ test('artifact type, missing-file and path helpers are deterministic', async () 
     assert.equal(artifactKind('a.MD'), 'markdown')
     assert.equal(artifactKind('a.xlsx'), 'xlsx')
     assert.equal(artifactKind('a.png'), 'image')
-    assert.equal(artifactKind('a.pdf'), 'other')
+    assert.equal(artifactKind('a.pdf'), 'pdf')
+    assert.equal(artifactKind('a.docx'), 'other')
     assert.equal(artifactName('C:\\out\\report.md'), 'report.md')
     assert.equal(resolveArtifactPath('out/report.md', dir), path.join(dir, 'out', 'report.md'))
     assert.equal((await previewArtifact(path.join(dir, 'missing.csv'))).code, 'ARTIFACT_MISSING')

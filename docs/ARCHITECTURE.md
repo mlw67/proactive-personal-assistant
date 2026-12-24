@@ -81,7 +81,7 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 - `lib/task-draft.js`：构造一段一次性模型提示并严格解析 JSON 草稿（`title`, `outcome`, `nextAction`, `acceptance`, `priority`, `due`, `tags`, `notes`）；不写账本。由 `plugin.js` 的 `draftTaskFromText()` 调用当前默认模型。
 - `lib/mascot-control.js`：用 argv 数组（不经 shell 拼接）启动本地 `mascot.py`，读取 `mascot.pid` 并只停止该 PID 指向的存活进程；`status/start/stop` 返回结构化结果。`--theme sprout|datawhale` 决定素材。
 - `lib/threads.js`：生成/解析任务与提醒的消息上下文前缀（`【任务 · T-001 · 标题】` / `【提醒 · N-0001 · 标题】`）。`readConsoleTranscript()` 用它把事件转成带 `context` 的消息行，并把前缀从显示文本中移除；旧版 `【标题 · T-001】` 仍能识别。一条用户消息后的助手回复继承同一上下文；自动唤醒消息不继承。
-- `lib/artifacts.js`：`previewArtifact()` 读取账本中某条 run 记录的产物（Markdown/文本/图片，或内置 ZIP/XML 解析的 XLSX 前 200×30）；`saveArtifactText()` 仅允许 UTF-8 文本/Markdown ≤ 1 MB，以 mtime+size 冲突保护写回原路径。Binary 只预览，不经浏览器写回。它不发起网络请求。
+- `lib/artifacts.js`：`previewArtifact()` 读取账本中某条 run 记录的产物（Markdown/文本/图片/PDF data URL，或内置 ZIP/XML 解析的 XLSX 前 200×30）；`saveArtifactText()` 仅允许 UTF-8 文本/Markdown/代码 ≤ 1 MB，以 mtime+size 冲突保护写回原路径。PDF/XLSX 等二进制只预览，不经浏览器写回。它不发起网络请求。
 
 回合是否成功不以「入队成功」为准，以模型调用 `pa_autonomy_checkpoint` 为准。未回报的轮次由下一次 tick 的租约检查暂停。
 

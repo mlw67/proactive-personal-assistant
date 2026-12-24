@@ -1,6 +1,14 @@
 # 验证记录
 
-日期：2026-12-24。当前对象：`dsh-proactive-personal-assistant@1.0.3`。
+日期：2026-12-24。当前对象：`dsh-proactive-personal-assistant@1.0.4`。
+
+## 1.0.4：插件内 PDF 预览与安装指南
+
+- 现场核查：用户机器当前仍安装 `1.0.2`（`node_modules/.../package.json`），所以只加载了该版本的界面，看不到 v1.0.3 已在 Personal Agent 内实现的「生成产物」预览。用户随后重启了 DSH，但没有更新安装副本，仍停留在 1.0.2；README 已改为在 **插件 → 添加插件** 直接粘贴 GitHub 地址安装，并说明第三方插件需先移除旧版再重新添加、然后**完全退出并重开 DSH**。
+- 真实 Personal Agent 账本只读核查：现有 9 个不重复产物路径涵盖 Markdown（可直接预览/编辑）、文本、XLSX 与 PDF；1 个旧产物已移动（预览会显示 `ARTIFACT_MISSING`）。v1.0.4 为 PDF 增加浏览器内置查看器预览（data URL iframe，单文件上限 20 MB），至此真实账本中所有存在且类型受支持的材料都能在 Personal Agent 内打开。
+- 新版界面的任务折叠行显示「N 个产物」角标；产物模态内仍有「让助理修改这份产物」入口。PDF/XLSX 等二进制只读，文本/Markdown/代码可直接编辑保存；不支持的格式有明确提示。
+- 全新隔离 DSH 0.3.0-rc.4 `web` profile 实测 v1.0.4：Host `health.hostVersion === 1.0.4`；任务角标「2 个产物」正常；PDF artifact 的 iframe 以 `data:application/pdf;base64,...` 加载，无头 Chrome 真实截图显示内置 PDF 查看器页、缩略图与文本；Markdown artifact 可正常渲染并出现「修改」按钮。
+- 本地检查：`npm test` **36/36 通过**（新增 PDF preview 测试：类型、只读、data URL 前缀与 `%PDF-` 校验）；`npm run check` 通过。真实模型回答与真实 PDF 内容改写仍未在无 API Key 的隔离 profile 中验证。
 
 ## 1.0.3：任务/提醒就地对话、Markdown、产物预览与旧 Host 诊断
 
@@ -27,11 +35,11 @@
 - 再次执行 `node --check`（Host/Client 源码）、`python -m py_compile`、`npm test`（15/15）与 `npm run check`：全部通过。
 - 此版本不改变运行时任务/提醒/自动推进/UI 逻辑；未发现需要修复的功能缺陷。CI 已调整为仅在 `main` 分支 push 与 pull request 时触发，避免打 tag 时重复跑同一提交。
 
-## 自动化检查（v1.0.3）
+## 自动化检查（v1.0.4）
 
-- `npm test`：**35/35** 通过（普通 Node，不依赖安装任何包）。
+- `npm test`：**36/36** 通过（普通 Node，不依赖安装任何包）。
 - `npm run check`：通过。检查版本一致（`pkg.version`、`PLUGIN_VERSION`、`client VERSION`）、包清单/导出、bundle patch、许可证/源码头、本地化元数据、详情图、原创图标、两主题共 64 帧小精灵素材、脚本不依赖 Pillow、无原领域任务内容。
-- `npm pack --dry-run`：106 个文件，打包大小约 **1.09 MiB**，解压约 **1.48 MiB**；无 `node_modules`、`__pycache__` 或 `.tmp`。
+- `npm pack --dry-run`：106 个文件，打包大小约 **1.09 MiB**，解压约 **1.49 MiB**；无 `node_modules`、`__pycache__` 或 `.tmp`。
 - `python -m py_compile mascot/mascot.py scripts/build_mascot_assets.py`：通过。
 
 ## DSH 0.3.0-rc.4 隔离装载

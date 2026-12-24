@@ -17,7 +17,7 @@ Compatible with **DSH Desktop 0.3.0-rc.4**. The framework ships with an **empty 
 - **Decisions that resume work** — when blocked by a choice or missing approval, the assistant creates a decision in your inbox with up to four options and trade-offs. It waits. Your answer can put the task back in the queue for its next round. The assistant may only record an answer you explicitly gave.
 - **Briefs and quadrants** — a Briefs tab shows Today, This week, and an importance × urgency Eisenhower grid. These views are calculated live from the ledger, never mutate tasks, and never call a model.
 - **Natural-language task drafting** — in New task, write a sentence and click **Draft this task for me**. One explicit one-shot call to the default DSH model fills a reviewable draft of title, outcome, next step, done-when criteria, priority, due date, tags and notes. It never creates the task by itself.
-- **Contextual chat, safe Markdown and editable artifacts** — every expanded task has an inline conversation with the assistant; each notice can open its own. Messages carry a task/notice context tag into the same dedicated session and also appear in Assistant. Assistant replies render Markdown (lists, bold, strikethrough, `==highlight==`, `!!red risk!!`, `++green advice++`, tables, code and safe links) without executing raw HTML. Recorded task artifacts are listed under **Generated artifacts**: click to preview Markdown/text/image/XLSX (built-in offline XLSX reader, first 200 rows × 30 columns per sheet); UTF-8 text/Markdown files up to 1 MB can be edited and saved in place with an mtime/size conflict guard. For XLSX and other binaries, send an instruction to the assistant, which edits in the workspace and reports back.
+- **Contextual chat, safe Markdown and editable artifacts** — every expanded task has an inline conversation with the assistant; each notice can open its own. Messages carry a task/notice context tag into the same dedicated session and also appear in Assistant. Assistant replies render Markdown (lists, bold, strikethrough, `==highlight==`, `!!red risk!!`, `++green advice++`, tables, code and safe links) without executing raw HTML. Recorded task artifacts are listed under **Generated artifacts**: click to preview Markdown/text/image/PDF/XLSX (PDF via the browser's built-in viewer; built-in offline XLSX reader, first 200 rows × 30 columns per sheet); UTF-8 text/Markdown/code files up to 1 MB can be edited and saved in place with an mtime/size conflict guard. For XLSX, PDF and other binaries, send an instruction to the assistant, which edits in the workspace and reports back.
 - **A real workbench** — the sidebar **Personal Agent** panel has Overview, Briefs, Tasks, Notices, Decisions, Assistant and Settings views. It follows DSH light/dark theme tokens and reflows on narrow windows. All static labels are localised in Chinese and English.
 - **One dedicated assistant session** — `Personal Agent · 主动助理` has seven compact `pa_*` tools and a scoped guide. No plugin prompt or tool is injected into any other session.
 - **Desktop mascots, controlled from the plugin** — start or stop the mascot right from the Personal Agent header. Choose the original **Little Sprout** or the **Datawhale whale** in Settings; switching while running restarts it with the new character. Each has four animated states, a pending-count bubble, drag and position memory, click-to-focus DSH, a right-click menu and an optional Windows startup shortcut. It reads one local state projection; it never calls a model.
@@ -31,26 +31,29 @@ Compatible with **DSH Desktop 0.3.0-rc.4**. The framework ships with an **empty 
 
 No build, no `npm install`, no Python package install, no API key.
 
-1. **Get the folder** — download and extract the ZIP, or:
+### Install directly from the DSH Plugins page (recommended)
 
-   ```bash
-   git clone https://github.com/mlw67/proactive-personal-assistant.git
-   ```
+No ZIP download or `git clone` is needed:
 
-   The published repository is <https://github.com/mlw67/proactive-personal-assistant>.
-
-2. **Add it to DSH** — open **Plugins → Add plugin**, choose the repository root (the folder containing `package.json`). DSH links this local bundle and activates it.
-3. **Open the workspace** — click **Personal Agent** in the left sidebar. You should see the blank “Give your first goal somewhere to grow” welcome, with no seeded tasks. A new session, **`Personal Agent · 主动助理`**, appears in the session list. If not, verify the plugin is enabled, then refresh or restart DSH.
-4. **Optional mascot** — open **Personal Agent** and use the **Start mascot / Stop mascot** button in the header, or switch between Little Sprout and the Datawhale whale in Settings. Manual launch is also available:
+1. Open DeepSeek Harness → **Plugins** → **Add plugin** (top right).
+2. Paste the GitHub repository URL: <https://github.com/mlw67/proactive-personal-assistant> (`github:mlw67/proactive-personal-assistant` also works). Click **Install**. The default source is usually fine; if GitHub is slow, follow the dialog's option to switch mirrors. DSH installs and activates `dsh-proactive-personal-assistant` directly.
+3. Click **Personal Agent** in the left sidebar. You should see the blank “Give your first goal somewhere to grow” welcome, with no seeded tasks. A new session, **`Personal Agent · 主动助理`**, appears in the session list. If not, verify the plugin is enabled, then fully quit and reopen DSH.
+4. **Optional mascot** — open **Personal Agent** and use the **Start mascot / Stop mascot** button in the header, or switch between Little Sprout and the Datawhale whale in Settings. Manual launch (requires local source) is also available:
    - Windows: double-click `mascot/start.cmd` (or `start.cmd --theme datawhale`).
    - macOS / Linux: run `sh mascot/start.sh` (needs Python 3.9+ with Tk).
    - Windows auto-start: run `powershell -ExecutionPolicy Bypass -File .\mascot\install-autostart.ps1`; add `-Remove` to undo.
 
-To uninstall, disable or remove the plugin in Plugins; stop the mascot with `mascot/stop.cmd` / `stop.sh` and remove its optional startup shortcut. Disabling does not erase your ledger.
+### Install from a local folder (development / offline)
 
-### Important after upgrading
+Download and extract the Release ZIP, or `git clone https://github.com/mlw67/proactive-personal-assistant.git`; then use **Add plugin** and choose the repository root containing `package.json`. DSH links this local bundle and activates it. Normal users should prefer the GitHub URL flow above.
 
-DSH can hot-refresh the plugin interface, but the **Host only loads new code when DSH starts**. After updating a plugin, **fully quit and reopen DeepSeek Harness** — refreshing the page or reopening the sidebar is not enough. If the new **Start mascot** button returns `未知操作: mascot_start` (unknown action), the UI has updated while the Host is still the old version; this was the v1.0.2 rollout symptom, not a mascot logic failure. v1.0.3 compares `health.hostVersion` with the UI version, shows a clear full-restart banner, and stops the mascot button from raising that raw error. Check that Settings shows version `1.0.3` before trying again.
+To uninstall, disable or remove the plugin in Plugins; stop the mascot with `mascot/stop.cmd` / `stop.sh` and remove its optional startup shortcut. Removing the plugin does not erase your `personal_agent` ledger; if DSH asks whether to keep data, keep it.
+
+### Upgrading an existing install
+
+1. Open **Plugins** and find `dsh-proactive-personal-assistant`. If an **Update** button is offered, use it. For third-party plugins without an update button, follow the dialog's guidance: **remove the old version, then click “Add plugin” and paste the GitHub URL again**. Removing the plugin does not delete the local `personal_agent` ledger.
+2. After installing, **fully quit and reopen DeepSeek Harness** — refreshing the page or reopening the sidebar is not enough. DSH can hot-refresh the UI, but the **Host only loads new code when DSH starts**.
+3. After restarting, confirm that Settings shows version `1.0.4`, then try artifact preview and the mascot. An old Host can show `未知操作: mascot_start` or leave the old artifact view in place. Starting with v1.0.3, the UI compares `health.hostVersion` and shows a clear full-restart banner instead of only raising the raw action error.
 
 ## First use
 
@@ -61,13 +64,13 @@ DSH can hot-refresh the plugin interface, but the **Host only loads new code whe
 
 Open **Briefs** for Today's top three, this week's status and due/completed summary, or the four-quadrant view (important = P0/P1; urgent = overdue or due today; paused/done stay out).
 
-Expand a task and use **Talk this through with the assistant** at the bottom (three starter prompts included), or open **Talk to assistant** on any notice. Threads are tagged with the task/notice ID so they stay together in Assistant too. Open **Generated artifacts** → any file to preview; switch to **Edit** for Markdown/text, or type an instruction under **Ask the assistant to change this artifact** for XLSX and binaries.
+Expand a task and use **Talk this through with the assistant** at the bottom (three starter prompts included), or open **Talk to assistant** on any notice. Threads are tagged with the task/notice ID so they stay together in Assistant too. Open **Generated artifacts** → any file to preview; switch to **Edit** for Markdown/text/code, or type an instruction under **Ask the assistant to change this artifact** for XLSX, PDF and binaries.
 
 ## Install footprint and token design
 
 | Area | Cost |
 | --- | --- |
-| Install | Copy/link one local folder; no build script, no runtime npm dependencies, no daemon |
+| Install | Paste the GitHub URL in Add plugin (or link a local folder); no build script, runtime npm dependencies or daemon |
 | Background rule tick | Local JavaScript only; zero model calls |
 | Briefs / quadrants | Pure local aggregation; no model calls |
 | Other DSH sessions | Zero plugin prompt text, zero `pa_*` tools |
