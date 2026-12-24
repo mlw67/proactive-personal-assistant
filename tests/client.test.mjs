@@ -72,6 +72,11 @@ test('browser entry registers as the package id and contributes sidebar and main
     for (const s of ['reminder', 'tip', 'overdue', 'due_soon', 'review', 'next_missing', 'stale', 'digest', 'system']) requiredKeys.add('noticeKind.' + s)
     for (const s of ['assistant', 'user', 'rule']) requiredKeys.add('source.' + s)
     for (const s of ['queued', 'waiting', 'review', 'paused']) requiredKeys.add('event.outcome.' + s)
+    for (const s of ['overdue', 'due_today', 'p0', 'p1', 'doing', 'no_next_action']) requiredKeys.add('brief.why.' + s)
+    for (const s of ['important_urgent', 'important_not_urgent', 'urgent_not_important', 'not_important_not_urgent']) {
+      requiredKeys.add('brief.quadrant.' + s)
+      requiredKeys.add('brief.quadrant.hint.' + s)
+    }
     for (const s of ['task_created', 'task_updated', 'task_deleted', 'autonomy_enabled', 'autonomy_resumed', 'autonomy_stopped', 'round_started', 'round_completed', 'round_expired', 'round_wake_failed', 'autonomy_budget_exhausted', 'decision_requested', 'decision_resolved', 'notice_created', 'notice_read', 'notice_snoozed', 'notice_due', 'notices_read_all', 'mode_changed', 'settings_updated']) requiredKeys.add('event.' + s)
     const missing = { zh: [], en: [] }
     for (const key of requiredKeys) {

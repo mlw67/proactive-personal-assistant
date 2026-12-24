@@ -3,7 +3,7 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
-"""小芽 — the optional desktop companion for 主动式Personal agent 助理.
+"""小芽 / Datawhale 小鲸 — the optional desktop companion for 主动式Personal agent 助理.
 
 Runtime requirements: Python 3.9+ and Tkinter (bundled with the standard
 Windows Python installer). All artwork is original and shipped as PNG frame
@@ -39,6 +39,10 @@ except Exception:
 
 APP_DIR = Path(__file__).resolve().parent
 ASSETS_DIR = APP_DIR / "assets"
+THEMES = {
+    "sprout": {"zh": "小芽", "en": "Little Sprout"},
+    "datawhale": {"zh": "Datawhale 小精灵", "en": "Datawhale whale"},
+}
 STATE_NAMES = ("idle", "thinking", "alert", "happy")
 FRAME_MS = {"idle": 180, "thinking": 145, "alert": 135, "happy": 105}
 W, H = 280, 252
@@ -60,7 +64,7 @@ LOG_PATH = MASCOT_HOME / "mascot.log"
 
 TEXT = {
     "zh": {
-        "title": "小芽 · 主动式Personal agent 助理",
+        "title": "{name} · 主动式Personal agent 助理",
         "bubble": "有 {n} 件事等你～",
         "open": "打开 DeepSeek Harness",
         "refresh": "立即刷新",
@@ -68,11 +72,11 @@ TEXT = {
         "missing": "未找到 DeepSeek Harness 主窗口。请先启动 DSH，或从右键菜单重试。",
     },
     "en": {
-        "title": "Little Sprout · Proactive personal agent assistant",
+        "title": "{name} · Proactive personal agent assistant",
         "bubble": "{n} thing{plural} need you~",
         "open": "Open DeepSeek Harness",
         "refresh": "Refresh now",
-        "quit": "Quit Little Sprout",
+        "quit": "Quit mascot",
         "missing": "Could not find the DeepSeek Harness window. Start DSH first, or retry from the menu.",
     },
 }
@@ -136,9 +140,13 @@ def rounded_rect(canvas: tk.Canvas, x1, y1, x2, y2, r, **kw):
 
 
 class SpriteApp:
-    def __init__(self, state_path: Path, lang: str = "zh"):
+    def __init__(self, state_path: Path, lang: str = "zh", theme: str = "sprout"):
         self.lang = lang if lang in TEXT else "zh"
-        self.strings = TEXT[self.lang]
+        self.theme = theme if theme in THEMES else "sprout"
+        self.theme_name = THEMES[self.theme][self.lang]
+        self.theme_assets = ASSETS_DIR / self.theme
+        self.strings = dict(TEXT[self.lang])
+        self.strings["title"] = self.strings["title"].format(name=self.theme_name)
         self.state_path = state_path
         self.snapshot = None
         self.pending = 0
@@ -185,7 +193,7 @@ class SpriteApp:
         self.animations = self._load_animations()
 
         try:
-            icon = tk.PhotoImage(file=str(ASSETS_DIR / "icon.png"))
+            icon = tk.PhotoImage(file=str(self.theme_assets / "icon.png"))
             self._icon = icon
             self.root.iconphoto(True, icon)
         except Exception:
@@ -225,7 +233,7 @@ class SpriteApp:
         out = {}
         for state in STATE_NAMES:
             frames = []
-            folder = ASSETS_DIR / state
+            folder = self.theme_assets / state
             for path in sorted(folder.glob("frame-*.png")):
                 try:
                     frames.append(tk.PhotoImage(file=str(path)))
@@ -595,9 +603,10 @@ def stop_existing() -> bool:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Little Sprout desktop mascot for Personal Agent")
+    parser = argparse.ArgumentParser(description="Little Sprout / Datawhale desktop mascot for Personal Agent")
     parser.add_argument("--state", help="path to mascot-state.json (defaults to ~/.personal-agent/mascot-state.json)")
     parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="bubble and menu language")
+    parser.add_argument("--theme", choices=tuple(THEMES), default=None, help="mascot theme: sprout or datawhale")
     parser.add_argument("--stop", action="store_true", help="stop an already running mascot")
     args = parser.parse_args()
 
@@ -614,9 +623,15 @@ def main():
             pass
     PID_PATH.write_text(str(os.getpid()), encoding="utf-8")
     state_path = Path(args.state).expanduser() if args.state else STATE_PATH
+    theme = args.theme
+    if theme not in THEMES:
+        snapshot = read_json(state_path)
+        theme = snapshot.get("theme") if isinstance(snapshot, dict) else None
+    if theme not in THEMES:
+        theme = "sprout"
     try:
-        app = SpriteApp(state_path=state_path, lang=args.lang)
-        app.log("Little Sprout started")
+        app = SpriteApp(state_path=state_path, lang=args.lang, theme=theme)
+        app.log(f"{app.theme_name} started (theme={theme})")
         app.root.mainloop()
     except Exception as exc:
         try:

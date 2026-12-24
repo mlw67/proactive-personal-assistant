@@ -10,8 +10,11 @@ npm run check
 ```
 
 - `tests/engine.test.mjs`：任务生命周期、输入校验、规则去重、自动归档、定时提醒、snooze/read、主动推进状态机、预算/冷却/安静时段、租约超时、入队失败回滚、重启恢复、待拍板、工具小快照。
-- `tests/client.test.mjs`：用假的 React 与模块加载器执行浏览器入口，确认 id 与包名一致、注入两个 slot、词典有 `zh`/`en`、JSON locale 的标题/详情路径正确。它不声称已完成真实浏览器渲染。
-- `scripts/check-package.mjs`：manifest、导出、bundle patch、包文件覆盖、locale、详情图/图标尺寸与静态约束、小精灵 4×8 帧、非标准库依赖、无原项目领域内容。
+- `tests/briefs.test.mjs`：今日/本周/四象限的排序、计数、周范围、不修改任务、不把已暂停/已完成放入四象限、空账本。
+- `tests/task-draft.test.mjs`：自然语言提示词、代码块 JSON 解析、无效/缺失字段归一化、稳定错误码。
+- `tests/mascot-control.test.mjs`：路径解析、Windows/非 Windows Python 候选、存活检查、主题校验，以及不真正启动 GUI 的状态测试。
+- `tests/client.test.mjs`：用假的 React 与模块加载器执行浏览器入口，确认 id 与包名一致、注入两个 slot、词典有 `zh`/`en`、静态与动态文案键在两种语言都存在。它不声称已完成真实浏览器渲染。
+- `scripts/check-package.mjs`：manifest、版本一致、许可证/源码头、导出、bundle patch、包文件覆盖、locale、详情图/图标尺寸与静态约束、`sprout`/`datawhale` 各 4×8 帧、非标准库依赖、无原项目领域内容。
 
 Node 内置的 `node:test` 不提供浏览器 DOM；渲染层的实际外观与交互需要在已安装的 DSH 桌面/Web 环境中验收（见第 3 节）。
 
@@ -44,6 +47,8 @@ Node 内置的 `node:test` 不提供浏览器 DOM；渲染层的实际外观与�
 - [ ] 打开总览看到空白欢迎，不预置任何任务/领域/示例记录。
 - [ ] 新建空标题被拦；合法任务 `T-001` 创建后出现在总览/任务。刷新/重启 DSH 后仍在。
 - [ ] 关闭主动推进的任务不触发自动模型轮次；创建提醒/到点/已读/snooze 状态正确。
+- [ ] 「新建任务」顶部有「一句话拆解成任务」：点击一次只填草稿、不自动创建；检查字段回填与缺项提示；模型不可用时出现错误且没有创建任务。
+- [ ] 简报页的今日、本周、四象限三个视图可切换；数字与任务详情一致；暂停/已完成不进入四象限；简报不会改写任务或调用模型。
 
 ### 有界主动推进
 
@@ -52,6 +57,7 @@ Node 内置的 `node:test` 不提供浏览器 DOM；渲染层的实际外观与�
 - [ ] `waiting` 只有在面板/聊天里有待拍板；回答后下个允许的节拍继续。
 - [ ] 把额定轮次用完再继续 → 需要重新授权；「停止主动推进」后不再出现新轮；重启后状态保持。
 - [ ] 在设置中临时调低每日上限/设置当前时间落入安静时段验证不 claim；测试后恢复。
+- [ ] 顶部「启动小精灵 / 关闭小精灵」可控制进程（状态与按钮同步）；设置里切换小芽 / Datawhale 专属小精灵，运行中保存会自动重启到新主题。
 
 ### 小精灵（Windows 完整检查）
 
@@ -59,6 +65,7 @@ Node 内置的 `node:test` 不提供浏览器 DOM；渲染层的实际外观与�
 - [ ] 新建未读提醒/待拍板：气泡出现，数量正确；鼠标进入变思考，离开恢复。
 - [ ] 右键菜单三项可用；左键单击短暂开心并把 DSH 主窗口带到前台（含最小化恢复）。
 - [ ] 拖动后位置保存；`mascot/stop.cmd` 或退出菜单能干净结束；`start.cmd` 单实例（再次启动不产生两个）。
+- [ ] 从插件内启动 `datawhale` 主题时显示蓝色小鲸而不是小芽；手动 `start.cmd --theme datawhale` 同样有效；未指定时继承状态文件 `theme`。
 - [ ] 不连续运行时，约 3 分钟未更新状态会当作离线回到 `idle`；重启 DSH 或写回新状态后恢复。
 
 ### 无外部副作用
@@ -82,11 +89,11 @@ python -m pip install pillow   # 仅重新生成素材时需要
 python scripts/build_mascot_assets.py
 ```
 
-这会覆盖 `mascot/assets/{idle,thinking,alert,happy}/frame-*.png`、`mascot/assets/icon.png` 与 `docs/mascot-preview.png`。运行时 `mascot/mascot.py` 不导入 Pillow；不要把它改成依赖第三方图片库。替换角色时保持：
+这会覆盖 `mascot/assets/<theme>/{idle,thinking,alert,happy}/frame-*.png`、各主题 `icon.png`、`docs/mascot-preview.png` 与 `docs/mascot-preview-datawhale.png`（当前 theme：`sprout`、`datawhale`）。运行时 `mascot/mascot.py` 不导入 Pillow；不要把它改成依赖第三方图片库。替换角色时保持：
 
-- 每状态 8 张 PNG，文件名 `frame-00.png`…`frame-07.png`；
+- 每个主题目录下每状态 8 张 PNG，文件名 `frame-00.png`…`frame-07.png`；
 - 透明背景，约 176×184，主体底部对齐；
-- 保持原 `mascot-state.json` schema 不变，即可直接用现有 `mascot.py`。
+- 保持原 `mascot-state.json` schema 不变（Host 会写入 `theme`），即可直接用现有 `mascot.py`；Datawhale 名称与角色归其权利人，替换/分发前先看许可说明。
 
 ## 6. 发版清单
 

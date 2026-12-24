@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
     const PANEL_ID = 'personal-agent'
     const STATE_ROUTE = 'personal-agent/state'
     const ACTION_ROUTE = 'personal-agent/actions'
-    const VERSION = '1.0.1'
+    const VERSION = '1.0.2'
 
     const STYLES = `
 .pa-page {
@@ -365,6 +365,91 @@ window.__ModuleLoader__.load({
 .pa-inline-label { color:var(--pa-text-2); font-size:12px; }
 .pa-settings-note { margin:0; color:var(--pa-text-3); font-size:11px; line-height:1.6; }
 
+/* Natural-language task draft */
+.pa-draft-box { margin:0 0 2px; padding:11px 12px 12px; border:0.5px solid color-mix(in srgb, var(--pa-accent) 24%, var(--pa-border)); border-radius:13px; background:radial-gradient(circle at 100% 0, color-mix(in srgb, var(--pa-accent) 8%, transparent), transparent 44%), color-mix(in srgb, var(--pa-base) 62%, var(--pa-card)); display:flex; flex-direction:column; gap:7px; }
+.pa-draft-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
+.pa-draft-title { display:flex; align-items:center; gap:6px; color:var(--pa-text); font-size:12.5px; line-height:1.5; font-weight:600; }
+.pa-draft-badge { display:inline-flex; align-items:center; height:20px; padding:0 7px; border-radius:999px; background:color-mix(in srgb, var(--pa-accent) 11%, transparent); color:var(--pa-accent); font-size:10px; line-height:20px; font-weight:650; letter-spacing:.02em; }
+.pa-draft-desc { margin:0; color:var(--pa-text-2); font-size:11.5px; line-height:1.65; }
+.pa-draft-input { min-height:62px; background:var(--pa-card); font-size:12.5px; }
+.pa-draft-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.pa-draft-note { margin:0; flex:1 1 210px; color:var(--pa-text-3); font-size:11px; line-height:1.55; }
+.pa-draft-success { flex-basis:100%; color:var(--pa-good); }
+.pa-draft-box .pa-field-error { flex-basis:100%; }
+
+/* Mascot theme picker */
+.pa-theme-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.pa-theme-option { display:flex; align-items:center; gap:10px; min-width:0; padding:9px 10px; border:0.5px solid var(--pa-border); border-radius:12px; background:var(--pa-base); color:inherit; font:inherit; text-align:left; cursor:pointer; transition:border-color .15s ease, background .15s ease, box-shadow .15s ease; }
+.pa-theme-option:hover { border-color:var(--pa-border-strong); background:var(--pa-hover); }
+.pa-theme-option[aria-pressed="true"] { border-color:var(--pa-accent); background:color-mix(in srgb, var(--pa-accent) 6%, var(--pa-base)); box-shadow:0 0 0 2px color-mix(in srgb, var(--pa-accent) 10%, transparent); }
+.pa-theme-option:focus-visible { outline:2px solid var(--pa-accent); outline-offset:2px; }
+.pa-theme-art { flex:0 0 40px; width:40px; height:40px; display:inline-flex; align-items:center; justify-content:center; border-radius:12px; background:var(--pa-soft); overflow:hidden; }
+.pa-theme-copy { min-width:0; }
+.pa-theme-name { display:block; color:var(--pa-text); font-size:12.5px; line-height:1.5; font-weight:600; overflow-wrap:anywhere; }
+.pa-theme-meta { display:block; margin-top:1px; color:var(--pa-text-3); font-size:10.5px; line-height:1.5; }
+.pa-mascot-status { display:inline-flex; align-items:center; gap:5px; color:var(--pa-text-3); font-size:11px; font-weight:500; white-space:nowrap; }
+.pa-mascot-status::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--pa-text-3); opacity:.6; }
+.pa-mascot-status[data-running="true"] { color:var(--pa-good); }
+.pa-mascot-status[data-running="true"]::before { background:var(--pa-good); box-shadow:0 0 0 3px color-mix(in srgb, var(--pa-good) 14%, transparent); opacity:1; }
+.pa-mascot-btn[data-running="true"] { color:var(--pa-good); border-color:color-mix(in srgb, var(--pa-good) 28%, var(--pa-border)); background:color-mix(in srgb, var(--pa-good) 8%, transparent); }
+
+/* Briefs and Eisenhower quadrants */
+.pa-brief-segment { align-self:flex-start; display:inline-flex; flex-wrap:wrap; gap:2px; padding:3px; border-radius:12px; background:var(--pa-soft); }
+.pa-brief-seg-btn { height:30px; padding:0 12px; border:0; border-radius:9px; background:transparent; color:var(--pa-text-2); font:inherit; font-size:12px; font-weight:500; cursor:pointer; white-space:nowrap; }
+.pa-brief-seg-btn:hover { color:var(--pa-text); background:color-mix(in srgb, var(--pa-hover) 70%, transparent); }
+.pa-brief-seg-btn[aria-pressed="true"] { color:var(--pa-text); background:var(--pa-card); font-weight:600; box-shadow:0 1px 4px color-mix(in srgb, var(--pa-text) 9%, transparent); }
+.pa-brief-seg-btn:focus-visible { outline:2px solid var(--pa-accent); outline-offset:1px; }
+.pa-brief-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.pa-brief-stat { min-width:0; padding:13px 14px; border:0.5px solid var(--pa-border); border-radius:14px; background:var(--pa-card); }
+.pa-brief-stat-label { display:block; color:var(--pa-text-2); font-size:11.5px; line-height:1.5; }
+.pa-brief-stat-value { display:block; margin-top:3px; color:var(--pa-text); font-size:24px; line-height:1.25; font-weight:650; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.pa-brief-stat[data-tone="bad"] .pa-brief-stat-value { color:var(--pa-bad); }
+.pa-brief-stat[data-tone="warn"] .pa-brief-stat-value { color:var(--pa-warn); }
+.pa-brief-stat[data-tone="good"] .pa-brief-stat-value { color:var(--pa-good); }
+.pa-brief-stat[data-tone="accent"] .pa-brief-stat-value { color:var(--pa-accent); }
+.pa-brief-meta { display:flex; flex-wrap:wrap; align-items:center; gap:5px 9px; margin:0; color:var(--pa-text-3); font-size:11.5px; line-height:1.6; }
+.pa-brief-action-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.pa-brief-action { display:flex; align-items:flex-start; gap:10px; width:100%; padding:11px 12px; border:0.5px solid var(--pa-border); border-radius:12px; background:var(--pa-base); color:inherit; font:inherit; text-align:left; cursor:pointer; transition:border-color .15s ease, background .15s ease; }
+.pa-brief-action:hover { border-color:var(--pa-border-strong); background:var(--pa-hover); }
+.pa-brief-action:focus-visible, .pa-brief-mini-task:focus-visible { outline:2px solid var(--pa-accent); outline-offset:2px; }
+.pa-brief-rank { flex:0 0 24px; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; border-radius:8px; background:color-mix(in srgb, var(--pa-accent) 11%, transparent); color:var(--pa-accent); font-size:12px; font-weight:650; font-variant-numeric:tabular-nums; }
+.pa-brief-action-body { flex:1; min-width:0; }
+.pa-brief-action-title { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; color:var(--pa-text); font-size:13px; line-height:1.55; font-weight:600; }
+.pa-brief-action-title > span:last-child { overflow-wrap:anywhere; }
+.pa-brief-why { display:inline-flex; flex-wrap:wrap; gap:4px; }
+.pa-brief-why .pa-tag { height:20px; line-height:20px; font-size:10px; padding:0 6px; }
+.pa-brief-why .pa-tag[data-tone="bad"] { color:var(--pa-bad); background:color-mix(in srgb, var(--pa-bad) 10%, transparent); }
+.pa-brief-why .pa-tag[data-tone="warn"] { color:var(--pa-warn); background:color-mix(in srgb, var(--pa-warn) 11%, transparent); }
+.pa-brief-action-next { margin:5px 0 0; color:var(--pa-text-2); font-size:12px; line-height:1.65; overflow-wrap:anywhere; }
+.pa-brief-action-next[data-empty="true"] { color:var(--pa-warn); }
+.pa-brief-action-due { flex:0 0 auto; align-self:flex-start; padding-top:2px; }
+.pa-brief-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+.pa-brief-list li { border-top:0.5px solid var(--pa-border); padding-top:6px; }
+.pa-brief-list li:first-child { border-top:0; padding-top:0; }
+.pa-brief-mini-task { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; width:100%; padding:2px 0; border:0; background:transparent; color:inherit; font:inherit; font-size:12px; line-height:1.65; text-align:left; cursor:pointer; }
+.pa-brief-mini-task:hover .pa-brief-mini-title { color:var(--pa-accent); }
+.pa-brief-mini-title { min-width:0; flex:1 1 130px; color:var(--pa-text); font-weight:500; overflow-wrap:anywhere; }
+.pa-brief-more { margin:7px 0 0; }
+.pa-brief-bars { display:flex; flex-direction:column; gap:8px; }
+.pa-brief-bar-row { display:grid; grid-template-columns:62px minmax(0,1fr) 28px; align-items:center; gap:8px; font-size:11.5px; line-height:1.5; color:var(--pa-text-2); }
+.pa-brief-bar-track { height:6px; border-radius:999px; background:var(--pa-soft); overflow:hidden; }
+.pa-brief-bar-fill { display:block; height:100%; min-width:2px; border-radius:inherit; background:linear-gradient(90deg, var(--pa-accent), var(--pa-good)); opacity:.8; }
+.pa-brief-bar-count { text-align:right; color:var(--pa-text-3); font-variant-numeric:tabular-nums; }
+.pa-quadrant-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.pa-quadrant { min-width:0; border:0.5px solid var(--pa-border); border-top:3px solid var(--pa-border-strong); border-radius:15px; background:var(--pa-card); padding:13px 14px 14px; }
+.pa-quadrant[data-quadrant="important_urgent"] { border-top-color:var(--pa-bad); }
+.pa-quadrant[data-quadrant="important_not_urgent"] { border-top-color:var(--pa-accent); }
+.pa-quadrant[data-quadrant="urgent_not_important"] { border-top-color:var(--pa-warn); }
+.pa-quadrant[data-quadrant="not_important_not_urgent"] { border-top-color:var(--pa-text-3); }
+.pa-quadrant-head { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:6px 10px; margin-bottom:4px; }
+.pa-quadrant-title { margin:0; color:var(--pa-text); font-size:14px; line-height:1.5; font-weight:650; }
+.pa-quadrant-hint { margin:2px 0 0; color:var(--pa-text-3); font-size:11px; line-height:1.5; }
+.pa-quadrant-count { display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:22px; padding:0 7px; border-radius:999px; background:var(--pa-soft); color:var(--pa-text-2); font-size:11px; font-weight:600; font-variant-numeric:tabular-nums; }
+.pa-quadrant-list { list-style:none; margin:9px 0 0; padding:0; display:flex; flex-direction:column; gap:1px; }
+.pa-quadrant-list li { border-top:0.5px solid var(--pa-border); }
+.pa-quadrant-list li:first-child { border-top:0; }
+.pa-quadrant-empty { margin:9px 0 0; color:var(--pa-text-3); font-size:11.5px; line-height:1.6; }
+
 /* Loading and crash-free fallback */
 .pa-loading { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:64px 24px; text-align:center; }
 .pa-loading h2 { margin:4px 0 0; font-size:17px; font-weight:600; }
@@ -381,6 +466,7 @@ window.__ModuleLoader__.load({
   .pa-two-col { grid-template-columns:1fr; }
   .pa-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .pa-hero-steps { grid-template-columns:1fr; max-width:480px; }
+  .pa-quadrant-grid { grid-template-columns:1fr; }
 }
 @media (max-width:640px) {
   .pa-content { padding:19px 14px 44px; }
@@ -407,6 +493,8 @@ window.__ModuleLoader__.load({
   .pa-info-grid { grid-template-columns:92px minmax(0,1fr); }
   .pa-stat-value { font-size:23px; }
   .pa-btn-label-hide { display:none; }
+  .pa-brief-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .pa-theme-grid { grid-template-columns:1fr; }
 }
 `
 
@@ -647,7 +735,7 @@ window.__ModuleLoader__.load({
       'decisions.resolvedTime': '拍板于 {time}',
       'decisions.submitted': '已提交，助理会从下一轮继续。',
       'assistant.title': '和助理聊聊',
-      'assistant.subtitle': '它和小芽读写同一份本地账本。让它建任务、拆下一步、改计划，或约定一个提醒。',
+      'assistant.subtitle': '它和桌面小精灵读写同一份本地账本。让它建任务、拆下一步、改计划，或约定一个提醒。',
       'assistant.emptyTitle': '从一句话开始',
       'assistant.emptyBody': '不用想好格式。告诉我你想推进什么、卡在哪里，或者什么时候需要被提醒。',
       'assistant.starter1': '帮我理一理现在最该推进的事',
@@ -686,8 +774,8 @@ window.__ModuleLoader__.load({
       'settings.workspace': '默认工作区',
       'settings.console': '助理会话',
       'settings.session': '会话 ID',
-      'settings.mascot': '桌面小精灵 · 小芽',
-      'settings.mascotDesc': '随包附带的可选桌面伙伴，不依赖第三方素材。Windows 下运行 mascot/start.cmd，详见 README。状态只从本机读取。',
+      'settings.mascot': '桌面小精灵',
+      'settings.mascotDesc': '可选桌面伙伴，现在提供原创「小芽」与 Datawhale 专属小精灵。状态只从本机读取；可用顶部按钮或 mascot 启动脚本运行。',
       'settings.mascotPath': '状态文件',
       'settings.privacy': '账本只写入 DSH 本地 storage-domain；插件没有遥测、没有外部网络请求。只有在主动轮次或你发消息时才调用 DSH 当前模型。',
       'settings.footerNote': '设置保存到本地账本。初始默认值来自插件配置。',
@@ -718,6 +806,97 @@ window.__ModuleLoader__.load({
       'event.outcome.waiting': '等你拍板',
       'event.outcome.review': '成果待你确认',
       'event.outcome.paused': '已暂停',
+      'tab.brief': '简报',
+      'draft.title': '一句话拆解成任务',
+      'draft.badge': 'AI 辅助',
+      'draft.desc': '用自然语言说明你想做什么，助理会帮你整理标题、目标结果、下一步、完成标准、优先级、截止日、标签与备注。只生成草稿，不会自动创建任务。',
+      'draft.placeholder': '例如：下周三前整理一份一页纸方案，先列三个重点，最好能直接给团队看…',
+      'draft.button': '帮我拆解成草稿',
+      'draft.working': '正在拆解…',
+      'draft.note': '使用 DSH 当前默认模型，只在你点击时调用一次。只填草稿，仍需你检查后创建。',
+      'draft.empty': '先写一句你想推进的事，再点拆解。',
+      'draft.failed': '这次没有拆解成功，请检查模型设置后再试。',
+      'draft.ready': '已把拆解结果填入下面的草稿，请检查修改后再创建任务。',
+      'draft.partial': '已填入草稿。原文没有提到：{fields}。请检查并补充后再创建。',
+      'mascot.start': '启动小精灵',
+      'mascot.stop': '关闭小精灵',
+      'mascot.startTitle': '启动桌面小精灵',
+      'mascot.stopTitle': '关闭桌面小精灵',
+      'settings.mascotTheme': '精灵形象',
+      'settings.mascotThemeSprout': '小芽（原创）',
+      'settings.mascotThemeDatawhale': 'Datawhale 专属小精灵',
+      'settings.mascotThemeHint': '保存后生效；如果小精灵正在运行，会自动用新形象重启。顶部按钮可随时启动或关闭。',
+      'settings.mascotRunning': '运行中',
+      'settings.mascotStopped': '未启动',
+      'settings.mascotDatawhaleNote': 'Datawhale 名称与角色形象权属归其权利人；此造型参考你提供的素材重绘，仅作私人与获准范围内的使用。',
+      'brief.title': '简报与四象限',
+      'brief.subtitle': '今天的下一步、本周的节奏、任务的重要与紧急程度，都从同一份本地账本实时计算，不调用模型。',
+      'brief.viewLabel': '简报视图',
+      'brief.daily': '今日简报',
+      'brief.weekly': '本周简报',
+      'brief.quadrants': '四象限',
+      'brief.count': '{n} 项',
+      'brief.daily.actionable': '可推进',
+      'brief.daily.overdue': '已逾期',
+      'brief.daily.review': '待你确认',
+      'brief.daily.decisions': '待拍板',
+      'brief.daily.top': '今天先做这几件',
+      'brief.daily.topHint': '按优先级、逾期与截止日排序',
+      'brief.daily.topEmpty': '今天没有可推进的下一步。',
+      'brief.daily.topEmptyHint': '先有一个未完成且未暂停的任务，或稍后再来看看。',
+      'brief.daily.attention': '需要留意',
+      'brief.daily.attentionHint': '先看这些风险，再继续推进。',
+      'brief.daily.overdueTitle': '已逾期',
+      'brief.daily.overdueEmpty': '没有逾期任务。',
+      'brief.daily.reviewTitle': '待你确认',
+      'brief.daily.reviewEmpty': '没有任务等你确认。',
+      'brief.daily.dueTodayTitle': '今天到期',
+      'brief.daily.dueTodayEmpty': '今天没有到期的任务。',
+      'brief.daily.messages': '待拍板 {d} 件 · 未读提醒 {u} 条',
+      'brief.daily.messagesHint': '先处理需要你决定或看一眼的事，其他任务才可以继续。',
+      'brief.daily.openDecisions': '查看待拍板',
+      'brief.daily.openNotices': '查看提醒',
+      'brief.weekly.completed': '本周完成',
+      'brief.weekly.due': '本周到期',
+      'brief.weekly.doing': '进行中',
+      'brief.weekly.overdue': '已逾期',
+      'brief.weekly.top': '本周建议优先推进',
+      'brief.weekly.distribution': '任务状态分布',
+      'brief.weekly.completedList': '本周完成的事',
+      'brief.weekly.completedEmpty': '本周还没有完成的任务。',
+      'brief.weekly.dueList': '本周到期',
+      'brief.weekly.dueEmpty': '本周没有到期的未完成任务。',
+      'brief.weekly.created': '本周新建 {n} 件',
+      'brief.weekly.note': '按任务截止日、完成时间与当前状态汇总；未记录工时，所以不展示工时。',
+      'brief.weekly.range': '{start} — {end}',
+      'brief.quadrant.important_urgent': '重要且紧急',
+      'brief.quadrant.important_not_urgent': '重要，不紧急',
+      'brief.quadrant.urgent_not_important': '紧急，不重要',
+      'brief.quadrant.not_important_not_urgent': '不重要，不紧急',
+      'brief.quadrant.hint.important_urgent': '优先处理',
+      'brief.quadrant.hint.important_not_urgent': '排进日程',
+      'brief.quadrant.hint.urgent_not_important': '尽快处理或委托',
+      'brief.quadrant.hint.not_important_not_urgent': '暂存，之后再看',
+      'brief.quadrant.rule': '重要 = P0 或 P1；紧急 = 已逾期或今天到期。暂停与已完成的任务不进入四象限。',
+      'brief.quadrant.empty': '这个象限暂时没有任务。',
+      'brief.quadrant.more': '还有 {n} 项，去任务页查看',
+      'brief.empty': '还没有任务可生成简报。先创建一个任务吧。',
+      'brief.generated': '生成于 {time}',
+      'brief.why.overdue': '已逾期',
+      'brief.why.due_today': '今天到期',
+      'brief.why.p0': 'P0',
+      'brief.why.p1': 'P1',
+      'brief.why.doing': '进行中',
+      'brief.why.no_next_action': '缺下一步',
+      'error.NO_DEFAULT_MODEL': '还没有可用的默认模型，请先在 DSH 里选择模型。',
+      'error.LLM_UNAVAILABLE': '当前没有可用的模型服务。',
+      'error.EMPTY_DESCRIPTION': '先写一段你想推进的事情。',
+      'error.DESCRIPTION_TOO_LONG': '描述太长了，精简到 4000 字以内再试。',
+      'error.DRAFT_TIMEOUT': '拆解超时了，请稍后再试。',
+      'error.LLM_CALL_FAILED': '模型暂时不可用，请稍后再试。',
+      'error.MASCOT_START_FAILED': '无法启动小精灵。请确认已安装 Python 3.9+ 与 Tkinter，然后重试。',
+      'error.MASCOT_STOP_FAILED': '小精灵没能停下来，请稍后再试。',
+      'error.INVALID_SETTING': '有设置值不在允许范围内。',
     }
 
     const EN = {
@@ -957,7 +1136,7 @@ window.__ModuleLoader__.load({
       'decisions.resolvedTime': 'Decided {time}',
       'decisions.submitted': 'Submitted. The assistant can continue from its next round.',
       'assistant.title': 'Talk to your assistant',
-      'assistant.subtitle': 'It reads and writes the same local ledger as Little Sprout. Ask it to create tasks, shape a next step or set a reminder.',
+      'assistant.subtitle': 'It reads and writes the same local ledger as your desktop mascot. Ask it to create tasks, shape a next step or set a reminder.',
       'assistant.emptyTitle': 'Start with one sentence',
       'assistant.emptyBody': 'No special format needed. Tell me what you want to move forward, where you feel stuck, or when you want to be reminded.',
       'assistant.starter1': 'Help me see what deserves my attention now',
@@ -996,8 +1175,8 @@ window.__ModuleLoader__.load({
       'settings.workspace': 'Default workspace',
       'settings.console': 'Assistant session',
       'settings.session': 'Session ID',
-      'settings.mascot': 'Desktop mascot · Little Sprout',
-      'settings.mascotDesc': 'An optional companion bundled with original artwork. On Windows run mascot/start.cmd; see the README. It reads only local state.',
+      'settings.mascot': 'Desktop mascot',
+      'settings.mascotDesc': 'Optional desktop companions: the original Little Sprout and the Datawhale whale. It reads local state only; use the top button or the mascot launcher.',
       'settings.mascotPath': 'State file',
       'settings.privacy': 'The ledger lives in DSH’s local storage-domain. There is no telemetry and no external network call. The current DSH model is invoked only when you message or an authorised round runs.',
       'settings.footerNote': 'Settings are saved to the local ledger. Initial defaults come from plugin config.',
@@ -1028,6 +1207,97 @@ window.__ModuleLoader__.load({
       'event.outcome.waiting': 'waiting for your choice',
       'event.outcome.review': 'ready for your review',
       'event.outcome.paused': 'paused',
+      'tab.brief': 'Briefs',
+      'draft.title': 'Turn a sentence into a task draft',
+      'draft.badge': 'AI assist',
+      'draft.desc': 'Describe what you want to move forward in plain language. The assistant organises a title, outcome, next step, done-when criteria, priority, due date, tags and notes. It only fills a draft — it never creates the task for you.',
+      'draft.placeholder': 'e.g. Before next Wednesday, turn this into a one-page plan with three priorities that I can share with the team…',
+      'draft.button': 'Draft this task for me',
+      'draft.working': 'Drafting…',
+      'draft.note': 'Uses DSH’s current default model, only once when you click. Review the draft before creating the task.',
+      'draft.empty': 'Write a sentence about what you want to move forward first.',
+      'draft.failed': 'That draft did not come back. Check the model setup and try again.',
+      'draft.ready': 'The draft is filled in below. Review and edit it before creating the task.',
+      'draft.partial': 'Draft filled in. Your description did not mention: {fields}. Review and fill those in before creating.',
+      'mascot.start': 'Start mascot',
+      'mascot.stop': 'Stop mascot',
+      'mascot.startTitle': 'Start the desktop mascot',
+      'mascot.stopTitle': 'Stop the desktop mascot',
+      'settings.mascotTheme': 'Mascot character',
+      'settings.mascotThemeSprout': 'Little Sprout (original)',
+      'settings.mascotThemeDatawhale': 'Datawhale whale',
+      'settings.mascotThemeHint': 'Save to apply. If the mascot is running, it will restart with the new character. The top button starts or stops it at any time.',
+      'settings.mascotRunning': 'Running',
+      'settings.mascotStopped': 'Stopped',
+      'settings.mascotDatawhaleNote': 'The Datawhale name and character belong to their respective rights holder. This redraw is based on the supplied reference and is intended for private or otherwise authorised use.',
+      'brief.title': 'Briefs and quadrants',
+      'brief.subtitle': 'Today’s next steps, this week’s rhythm and the importance–urgency mix are calculated live from the same local ledger. No model is called.',
+      'brief.viewLabel': 'Brief view',
+      'brief.daily': 'Today',
+      'brief.weekly': 'This week',
+      'brief.quadrants': 'Quadrants',
+      'brief.count': '{n} item(s)',
+      'brief.daily.actionable': 'Actionable',
+      'brief.daily.overdue': 'Overdue',
+      'brief.daily.review': 'Awaiting you',
+      'brief.daily.decisions': 'Decisions open',
+      'brief.daily.top': 'Do these next',
+      'brief.daily.topHint': 'Ordered by priority, overdue state and due date',
+      'brief.daily.topEmpty': 'No actionable next steps today.',
+      'brief.daily.topEmptyHint': 'Create a task that is not done or paused, or check back later.',
+      'brief.daily.attention': 'Worth a look',
+      'brief.daily.attentionHint': 'Clear these risks before pushing the next step.',
+      'brief.daily.overdueTitle': 'Overdue',
+      'brief.daily.overdueEmpty': 'Nothing is overdue.',
+      'brief.daily.reviewTitle': 'Awaiting your confirmation',
+      'brief.daily.reviewEmpty': 'Nothing is waiting for your review.',
+      'brief.daily.dueTodayTitle': 'Due today',
+      'brief.daily.dueTodayEmpty': 'Nothing is due today.',
+      'brief.daily.messages': '{d} open decisions · {u} unread notices',
+      'brief.daily.messagesHint': 'Handle what needs your input or a quick look before the other tasks can move.',
+      'brief.daily.openDecisions': 'Open decisions',
+      'brief.daily.openNotices': 'Open notices',
+      'brief.weekly.completed': 'Completed this week',
+      'brief.weekly.due': 'Due this week',
+      'brief.weekly.doing': 'In progress',
+      'brief.weekly.overdue': 'Overdue',
+      'brief.weekly.top': 'Push these first this week',
+      'brief.weekly.distribution': 'Task status distribution',
+      'brief.weekly.completedList': 'Completed this week',
+      'brief.weekly.completedEmpty': 'Nothing has been completed this week yet.',
+      'brief.weekly.dueList': 'Due this week',
+      'brief.weekly.dueEmpty': 'No open task is due this week.',
+      'brief.weekly.created': '{n} created this week',
+      'brief.weekly.note': 'Aggregated from due dates, completion times and current status. Time tracking is not recorded, so no hours are shown.',
+      'brief.weekly.range': '{start} — {end}',
+      'brief.quadrant.important_urgent': 'Important & urgent',
+      'brief.quadrant.important_not_urgent': 'Important, not urgent',
+      'brief.quadrant.urgent_not_important': 'Urgent, not important',
+      'brief.quadrant.not_important_not_urgent': 'Not important, not urgent',
+      'brief.quadrant.hint.important_urgent': 'Do first',
+      'brief.quadrant.hint.important_not_urgent': 'Schedule it',
+      'brief.quadrant.hint.urgent_not_important': 'Handle or delegate',
+      'brief.quadrant.hint.not_important_not_urgent': 'Park for later',
+      'brief.quadrant.rule': 'Important = P0 or P1; urgent = overdue or due today. Paused and completed tasks stay out of the quadrants.',
+      'brief.quadrant.empty': 'No tasks in this quadrant.',
+      'brief.quadrant.more': '{n} more — view them on the Tasks tab',
+      'brief.empty': 'There are no tasks to summarise yet. Create one first.',
+      'brief.generated': 'Generated {time}',
+      'brief.why.overdue': 'Overdue',
+      'brief.why.due_today': 'Due today',
+      'brief.why.p0': 'P0',
+      'brief.why.p1': 'P1',
+      'brief.why.doing': 'In progress',
+      'brief.why.no_next_action': 'No next step',
+      'error.NO_DEFAULT_MODEL': 'No default model is available. Choose one in DSH first.',
+      'error.LLM_UNAVAILABLE': 'No model service is available right now.',
+      'error.EMPTY_DESCRIPTION': 'Describe what you want to move forward first.',
+      'error.DESCRIPTION_TOO_LONG': 'That description is too long. Trim it below 4,000 characters and try again.',
+      'error.DRAFT_TIMEOUT': 'Drafting timed out. Try again in a moment.',
+      'error.LLM_CALL_FAILED': 'The model is not available right now. Try again shortly.',
+      'error.MASCOT_START_FAILED': 'Could not start the mascot. Make sure Python 3.9+ with Tkinter is installed, then try again.',
+      'error.MASCOT_STOP_FAILED': 'The mascot did not stop. Try again in a moment.',
+      'error.INVALID_SETTING': 'One of the settings is outside its allowed range.',
     }
 
     function translated(t, key, vars) {
@@ -1131,6 +1401,16 @@ window.__ModuleLoader__.load({
       return formatTime(ms)
     }
 
+    function clientLang(t) {
+      return t('tab.overview') === 'Overview' ? 'en' : 'zh'
+    }
+
+    function shortDateKey(key) {
+      const d = parseDateKey(key)
+      if (!d) return key || '—'
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+    }
+
     const ICONS = {
       plus: ['M12 5v14M5 12h14'],
       refresh: ['M20 7v5h-5M4 17v-5h5M19.2 12a7.2 7.2 0 0 0-12.3-5.1L4 9M4.8 12a7.2 7.2 0 0 0 12.3 5.1L20 15'],
@@ -1189,6 +1469,29 @@ window.__ModuleLoader__.load({
         h('circle', { cx: 46.9, cy: 40.4, r: 2.6, fill: '#FF9D91', opacity: 0.72 }),
         h('path', { d: 'M29 40.2c1.4 2.3 4.6 2.3 6 0', stroke: '#1D5B51', strokeWidth: 2.2, strokeLinecap: 'round' }),
         h('path', { d: 'M29.5 55c.4-3.2 5-3.2 5.4 0', stroke: '#3FA98C', strokeWidth: 2.8, strokeLinecap: 'round' })
+      )
+    }
+
+    function WhaleGlyph(props) {
+      const size = props && props.size || 40
+      return h('svg', {
+        width: size, height: size, viewBox: '0 0 64 64', fill: 'none',
+        role: 'img', 'aria-label': props && props.label || 'Datawhale whale',
+        style: { display: 'block', flex: 'none' },
+      },
+        h('path', { d: 'M28 20c-5-4-4-10 1-9 3 .6 4 3 4 5 1-2 3-4 5-3 6 2 2 8-3 11l-7-4Z', fill: '#63B9E8' }),
+        h('ellipse', { cx: 32, cy: 40, rx: 23, ry: 19, fill: '#79C7F2', stroke: '#2D5F8C', strokeWidth: 2.4 }),
+        h('ellipse', { cx: 32, cy: 47, rx: 14.5, ry: 10.5, fill: '#EFFAFF' }),
+        h('ellipse', { cx: 22, cy: 29, rx: 9, ry: 7, fill: '#A8DEFA' }),
+        h('circle', { cx: 24, cy: 36, r: 2.8, fill: '#1C4366' }),
+        h('circle', { cx: 40, cy: 36, r: 2.8, fill: '#1C4366' }),
+        h('circle', { cx: 24.8, cy: 35.2, r: 0.9, fill: '#FFFFFF' }),
+        h('circle', { cx: 40.8, cy: 35.2, r: 0.9, fill: '#FFFFFF' }),
+        h('circle', { cx: 17.8, cy: 42, r: 2.4, fill: '#FF9CA0', opacity: 0.8 }),
+        h('circle', { cx: 46.2, cy: 42, r: 2.4, fill: '#FF9CA0', opacity: 0.8 }),
+        h('path', { d: 'M29 43c1.8 2.2 4.4 2.2 6.2 0', stroke: '#285578', strokeWidth: 2, strokeLinecap: 'round' }),
+        h('ellipse', { cx: 11, cy: 43, rx: 6, ry: 4, fill: '#4F9ED1' }),
+        h('ellipse', { cx: 53, cy: 43, rx: 6, ry: 4, fill: '#4F9ED1' })
       )
     }
 
@@ -1320,8 +1623,42 @@ window.__ModuleLoader__.load({
       })
       const [autonomy, setAutonomy] = useState(false)
       const [localError, setLocalError] = useState(null)
+      const [promptText, setPromptText] = useState('')
+      const [drafting, setDrafting] = useState(false)
+      const [draftError, setDraftError] = useState(null)
+      const [draftInfo, setDraftInfo] = useState(null)
       function set(key) {
         return function (event) { setValues(function (prev) { return Object.assign({}, prev, { [key]: event.target.value }) }) }
+      }
+      async function decompose() {
+        const text = promptText.trim()
+        if (!text) { setDraftError(tx(t, 'draft.empty')); return }
+        setDrafting(true)
+        setDraftError(null)
+        setDraftInfo(null)
+        const result = await props.runAction({ action: 'draft_task', text: text })
+        setDrafting(false)
+        if (!result) { setDraftError(tx(t, 'draft.failed')); return }
+        const draft = result.draft || {}
+        setValues(function (prev) {
+          return Object.assign({}, prev, {
+            title: draft.title || prev.title,
+            outcome: draft.outcome || prev.outcome,
+            nextAction: draft.nextAction || prev.nextAction,
+            acceptance: draft.acceptance || prev.acceptance,
+            priority: draft.priority || prev.priority,
+            due: draft.due || prev.due,
+            tags: draft.tags && draft.tags.length ? draft.tags.join(', ') : prev.tags,
+            notes: draft.notes || prev.notes,
+          })
+        })
+        const labels = {
+          outcome: 'tasks.form.outcome', nextAction: 'tasks.form.next', acceptance: 'tasks.form.acceptance',
+          priority: 'tasks.form.priority', due: 'tasks.form.due', tags: 'tasks.form.tags', notes: 'tasks.form.notes',
+        }
+        const missing = (result.missing || []).map(function (key) { return tx(t, labels[key] || key) })
+        setDraftInfo(missing.length ? tx(t, 'draft.partial', { fields: missing.join('、') }) : tx(t, 'draft.ready'))
+        setPromptText('')
       }
       async function submit(event) {
         event.preventDefault()
@@ -1342,10 +1679,30 @@ window.__ModuleLoader__.load({
       }
       const priorities = ['p0', 'p1', 'p2', 'p3']
       const statuses = ['inbox', 'next', 'doing', 'review', 'paused', 'done']
+      const working = props.busy || drafting
       return h('form', { className: 'pa-form', onSubmit: submit, noValidate: true },
+        !editing ? h('div', { className: 'pa-draft-box' },
+          h('div', { className: 'pa-draft-head' },
+            h('span', { className: 'pa-draft-title' }, h(Icon, { name: 'spark', size: 14 }), tx(t, 'draft.title')),
+            h('span', { className: 'pa-draft-badge' }, tx(t, 'draft.badge'))),
+          h('p', { className: 'pa-draft-desc' }, tx(t, 'draft.desc')),
+          h('textarea', {
+            className: 'pa-textarea pa-draft-input', value: promptText, rows: 2,
+            onChange: function (event) { setPromptText(event.target.value) },
+            placeholder: tx(t, 'draft.placeholder'), 'aria-label': tx(t, 'draft.title'),
+            disabled: drafting, 'data-autofocus': 'true',
+          }),
+          h('div', { className: 'pa-draft-actions' },
+            h('button', { type: 'button', className: 'pa-btn pa-btn-soft pa-btn-sm', disabled: working, onClick: function () { void decompose() } },
+              drafting ? h(Spinner, { size: 14 }) : h(Icon, { name: 'spark', size: 14 }),
+              drafting ? tx(t, 'draft.working') : tx(t, 'draft.button')),
+            h('span', { className: 'pa-draft-note' }, tx(t, 'draft.note'))),
+          draftError ? h('p', { className: 'pa-field-error', role: 'alert', style: { margin: 0 } }, draftError) : null,
+          draftInfo ? h('p', { className: 'pa-draft-note pa-draft-success', role: 'status', style: { margin: 0 } }, draftInfo) : null
+        ) : null,
         h('div', { className: 'pa-form-grid' },
           h(Field, { t: t, label: tx(t, 'tasks.form.title'), span: 2, error: localError },
-            h('input', { className: 'pa-input', value: values.title, onChange: set('title'), placeholder: tx(t, 'tasks.form.titlePh'), maxLength: 240, 'data-autofocus': 'true' })),
+            h('input', { className: 'pa-input', value: values.title, onChange: set('title'), placeholder: tx(t, 'tasks.form.titlePh'), maxLength: 240, 'data-autofocus': editing ? 'true' : undefined })),
           h(Field, { t: t, label: tx(t, 'tasks.form.outcome'), span: 2 },
             h('textarea', { className: 'pa-textarea', style: { minHeight: '62px' }, value: values.outcome, onChange: set('outcome'), placeholder: tx(t, 'tasks.form.outcomePh'), rows: 2 })),
           h(Field, { t: t, label: tx(t, 'tasks.form.next'), span: 2 },
@@ -1371,8 +1728,8 @@ window.__ModuleLoader__.load({
             h('span', { className: 'pa-check-title' }, tx(t, 'tasks.form.autonomy')),
             h('span', { className: 'pa-check-desc' }, tx(t, 'tasks.form.autonomyDesc')))) : null,
         h('div', { className: 'pa-form-actions' },
-          h('button', { type: 'button', className: 'pa-btn', onClick: props.onClose, disabled: props.busy }, tx(t, 'common.cancel')),
-          h('button', { type: 'submit', className: 'pa-btn pa-btn-primary', disabled: props.busy }, props.busy ? tx(t, 'common.saving') : tx(t, editing ? 'tasks.form.save' : 'tasks.form.create')))
+          h('button', { type: 'button', className: 'pa-btn', onClick: props.onClose, disabled: working }, tx(t, 'common.cancel')),
+          h('button', { type: 'submit', className: 'pa-btn pa-btn-primary', disabled: working }, working ? tx(t, 'common.saving') : tx(t, editing ? 'tasks.form.save' : 'tasks.form.create')))
       )
     }
 
@@ -1428,6 +1785,7 @@ window.__ModuleLoader__.load({
       const [form, setForm] = useState(function () {
         const out = {}
         Object.keys(initial).forEach(function (key) { out[key] = initial[key] })
+        if (!out.mascotTheme) out.mascotTheme = 'sprout'
         return out
       })
       function set(key) {
@@ -1443,8 +1801,12 @@ window.__ModuleLoader__.load({
         const patch = {}
         numericKeys.forEach(function (key) { patch[key] = Number(form[key]) })
         boolKeys.forEach(function (key) { patch[key] = Boolean(form[key]) })
-        const result = await props.runAction({ action: 'update_settings', patch: patch })
+        patch.mascotTheme = form.mascotTheme === 'datawhale' ? 'datawhale' : 'sprout'
+        const result = await props.runAction({ action: 'update_settings', patch: patch, lang: clientLang(t) })
         if (result) props.onClose()
+      }
+      function selectTheme(theme) {
+        setForm(function (prev) { return Object.assign({}, prev, { mascotTheme: theme }) })
       }
       function numberField(key, label) {
         return h(Field, { t: t, label: label },
@@ -1495,14 +1857,37 @@ window.__ModuleLoader__.load({
           h('p', { className: 'pa-settings-note' }, tx(t, 'settings.digestHint'))
         ),
         h('section', { className: 'pa-modal-section' },
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '6px 10px' } },
+            h('h3', { className: 'pa-modal-section-title' }, h(Icon, { name: 'spark', size: 16 }), tx(t, 'settings.mascot')),
+            h('span', { className: 'pa-mascot-status', 'data-running': state.mascot && state.mascot.running ? 'true' : 'false' },
+              tx(t, state.mascot && state.mascot.running ? 'settings.mascotRunning' : 'settings.mascotStopped'))),
+          h('p', { className: 'pa-modal-section-desc' }, tx(t, 'settings.mascotDesc')),
+          h('div', { className: 'pa-theme-grid', role: 'group', 'aria-label': tx(t, 'settings.mascotTheme') },
+            ['sprout', 'datawhale'].map(function (theme) {
+              return h('button', {
+                key: theme, type: 'button', className: 'pa-theme-option',
+                'aria-pressed': form.mascotTheme === theme ? 'true' : 'false',
+                onClick: function () { selectTheme(theme) },
+              },
+                h('span', { className: 'pa-theme-art' },
+                  theme === 'sprout'
+                    ? h(BrandGlyph, { size: 38, label: '', plain: true })
+                    : h(WhaleGlyph, { size: 40, label: '' })),
+                h('span', { className: 'pa-theme-copy' },
+                  h('span', { className: 'pa-theme-name' }, tx(t, theme === 'sprout' ? 'settings.mascotThemeSprout' : 'settings.mascotThemeDatawhale')),
+                  h('span', { className: 'pa-theme-meta' }, theme === 'datawhale' ? 'Datawhale' : 'Personal Agent')))
+            })
+          ),
+          h('p', { className: 'pa-settings-note' }, tx(t, 'settings.mascotThemeHint')),
+          h('p', { className: 'pa-settings-note' }, tx(t, 'settings.mascotDatawhaleNote'))
+        ),
+        h('section', { className: 'pa-modal-section' },
           h('h3', { className: 'pa-modal-section-title' }, h(Icon, { name: 'info', size: 16 }), tx(t, 'settings.local')),
           h('div', { className: 'pa-info-grid' },
             h('span', { className: 'pa-info-key' }, tx(t, 'settings.workspace')),
             h('span', { className: 'pa-info-val pa-mono' }, workspace),
             h('span', { className: 'pa-info-key' }, tx(t, 'settings.console')),
             h('span', { className: 'pa-info-val' }, tx(t, 'settings.session') + ': ', h('span', { className: 'pa-mono' }, sessionId)),
-            h('span', { className: 'pa-info-key' }, tx(t, 'settings.mascot')),
-            h('span', { className: 'pa-info-val' }, tx(t, 'settings.mascotDesc')),
             h('span', { className: 'pa-info-key' }, tx(t, 'settings.mascotPath')),
             h('span', { className: 'pa-info-val pa-mono' }, mascotPath)
           ),
@@ -1988,6 +2373,196 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function briefWhyChips(t, whyList) {
+      return h('span', { className: 'pa-brief-why' },
+        (whyList || []).map(function (code) {
+          const tone = code === 'overdue' ? 'bad' : ((code === 'due_today' || code === 'no_next_action') ? 'warn' : 'default')
+          return h('span', { key: code, className: 'pa-tag', 'data-tone': tone }, tx(t, 'brief.why.' + code))
+        }))
+    }
+
+    function BriefActionList(props) {
+      const t = props.t
+      const items = props.items || []
+      if (!items.length) return null
+      return h('ol', { className: 'pa-brief-action-list' },
+        items.map(function (item, index) {
+          return h('li', { key: item.id },
+            h('button', { type: 'button', className: 'pa-brief-action', onClick: function () { props.onOpenTask(item.id) } },
+              h('span', { className: 'pa-brief-rank' }, String(index + 1)),
+              h('span', { className: 'pa-brief-action-body' },
+                h('span', { className: 'pa-brief-action-title' },
+                  h(PriorityBadge, { priority: item.priority }),
+                  h('span', null, item.title),
+                  briefWhyChips(t, item.why)),
+                h('p', { className: 'pa-brief-action-next', 'data-empty': item.nextAction ? 'false' : 'true' },
+                  item.nextAction || tx(t, 'tasks.detail.noNextShort'))),
+              h('span', { className: 'pa-brief-action-due' }, item.due ? h(TaskDue, { task: item, t: t }) : null))
+          )
+        }))
+    }
+
+    function BriefTaskList(props) {
+      const t = props.t
+      const items = props.items || []
+      if (!items.length) return h('p', { className: 'pa-empty-body', style: { margin: 0 } }, props.empty || tx(t, 'tasks.detail.empty'))
+      return h('ul', { className: 'pa-brief-list' },
+        items.slice(0, props.limit || 6).map(function (item) {
+          return h('li', { key: item.id },
+            h('button', { type: 'button', className: 'pa-brief-mini-task', onClick: function () { props.onOpenTask(item.id) } },
+              h(PriorityBadge, { priority: item.priority }),
+              h('span', { className: 'pa-brief-mini-title' }, item.title),
+              item.due ? h('span', { className: 'pa-due', 'data-overdue': item.overdue ? 'true' : 'false' }, h(Icon, { name: 'calendar', size: 12 }), dueLabel(t, item.due)) : null))
+        }))
+    }
+
+    function DailyBrief(props) {
+      const t = props.t
+      const d = props.daily
+      const c = d.counts || {}
+      const stats = [
+        { label: tx(t, 'brief.daily.actionable'), value: c.actionable || 0, tone: 'accent' },
+        { label: tx(t, 'brief.daily.overdue'), value: c.overdue || 0, tone: c.overdue ? 'bad' : 'default' },
+        { label: tx(t, 'brief.daily.review'), value: c.review || 0, tone: c.review ? 'warn' : 'default' },
+        { label: tx(t, 'brief.daily.decisions'), value: c.openDecisions || 0, tone: c.openDecisions ? 'warn' : 'default' },
+      ]
+      return h(Fragment, null,
+        h('div', { className: 'pa-brief-stats' },
+          stats.map(function (stat) { return h('div', { key: stat.label, className: 'pa-brief-stat', 'data-tone': stat.tone }, h('span', { className: 'pa-brief-stat-label' }, stat.label), h('span', { className: 'pa-brief-stat-value' }, String(stat.value))) })),
+        h('p', { className: 'pa-brief-meta' }, h(Icon, { name: 'calendarCheck', size: 13 }), tx(t, 'brief.generated', { time: formatTime(props.generatedAt) }), h('span', null, '·'), d.date),
+        h('section', { className: 'pa-card pa-card-pad' },
+          h('div', { className: 'pa-card-head' },
+            h('div', null,
+              h('h3', { className: 'pa-card-title' }, h(Icon, { name: 'check', size: 16 }), tx(t, 'brief.daily.top')),
+              h('p', { className: 'pa-brief-meta', style: { marginTop: '3px' } }, tx(t, 'brief.daily.topHint'))),
+            h('span', { className: 'pa-brief-meta' }, tx(t, 'brief.count', { n: d.topActions.length }))),
+          d.topActions.length ? h(BriefActionList, { items: d.topActions, t: t, onOpenTask: props.onOpenTask }) : h('div', { className: 'pa-empty compact' },
+            h(Icon, { name: 'check', size: 24 }),
+            h('h3', { className: 'pa-empty-title' }, tx(t, 'brief.daily.topEmpty')),
+            h('p', { className: 'pa-empty-body' }, tx(t, 'brief.daily.topEmptyHint')))),
+        h('div', { className: 'pa-two-col' },
+          h('section', { className: 'pa-card pa-card-pad' },
+            h('div', { className: 'pa-card-head' }, h('h3', { className: 'pa-card-title' }, h(Icon, { name: 'flag', size: 16 }), tx(t, 'brief.daily.attention'))),
+            h('p', { className: 'pa-brief-meta', style: { marginBottom: '8px' } }, tx(t, 'brief.daily.attentionHint')),
+            h('div', { style: { marginTop: '9px' } },
+              h('p', { className: 'pa-section-label', style: { marginTop: 0 } }, tx(t, 'brief.daily.overdueTitle')),
+              h(BriefTaskList, { items: d.overdue, t: t, onOpenTask: props.onOpenTask, empty: tx(t, 'brief.daily.overdueEmpty') })),
+            h('div', { style: { marginTop: '12px' } },
+              h('p', { className: 'pa-section-label', style: { marginTop: 0 } }, tx(t, 'brief.daily.reviewTitle')),
+              h(BriefTaskList, { items: d.review, t: t, onOpenTask: props.onOpenTask, empty: tx(t, 'brief.daily.reviewEmpty') }))),
+          h('section', { className: 'pa-card pa-card-pad' },
+            h('div', { className: 'pa-card-head' }, h('h3', { className: 'pa-card-title' }, h(Icon, { name: 'message', size: 16 }), tx(t, 'brief.daily.messages', { d: c.openDecisions || 0, u: c.unread || 0 }))),
+            h('p', { className: 'pa-empty-body', style: { margin: 0 } }, tx(t, 'brief.daily.messagesHint')),
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px' } },
+              h('button', { type: 'button', className: 'pa-btn pa-btn-soft pa-btn-sm', onClick: function () { props.onTab('decisions') } }, h(Icon, { name: 'flag', size: 13 }), tx(t, 'brief.daily.openDecisions')),
+              h('button', { type: 'button', className: 'pa-btn pa-btn-sm', onClick: function () { props.onTab('notices') } }, h(Icon, { name: 'bell', size: 13 }), tx(t, 'brief.daily.openNotices')))))
+      )
+    }
+
+    function WeeklyBrief(props) {
+      const t = props.t
+      const w = props.weekly
+      const c = w.counts || {}
+      const stats = [
+        { label: tx(t, 'brief.weekly.completed'), value: c.completedThisWeek || 0, tone: 'good' },
+        { label: tx(t, 'brief.weekly.due'), value: c.dueThisWeek || 0, tone: 'accent' },
+        { label: tx(t, 'brief.weekly.doing'), value: c.doing || 0, tone: 'accent' },
+        { label: tx(t, 'brief.weekly.overdue'), value: c.overdue || 0, tone: c.overdue ? 'bad' : 'default' },
+      ]
+      const statuses = ['doing', 'review', 'next', 'inbox', 'paused', 'done']
+      const total = Math.max(1, c.total || 0)
+      return h(Fragment, null,
+        h('div', { className: 'pa-brief-stats' },
+          stats.map(function (stat) { return h('div', { key: stat.label, className: 'pa-brief-stat', 'data-tone': stat.tone }, h('span', { className: 'pa-brief-stat-label' }, stat.label), h('span', { className: 'pa-brief-stat-value' }, String(stat.value))) })),
+        h('p', { className: 'pa-brief-meta' }, h(Icon, { name: 'calendar', size: 13 }), tx(t, 'brief.weekly.range', { start: shortDateKey(w.weekStart), end: shortDateKey(w.weekEnd) }), h('span', null, '·'), tx(t, 'brief.weekly.created', { n: c.createdThisWeek || 0 })),
+        h('section', { className: 'pa-card pa-card-pad' },
+          h('div', { className: 'pa-card-head' }, h('h3', { className: 'pa-card-title' }, h(Icon, { name: 'spark', size: 16 }), tx(t, 'brief.weekly.top'))),
+          w.topActions.length ? h(BriefActionList, { items: w.topActions, t: t, onOpenTask: props.onOpenTask }) : h('p', { className: 'pa-empty-body', style: { margin: 0 } }, tx(t, 'brief.daily.topEmpty'))),
+        h('div', { className: 'pa-two-col' },
+          h('section', { className: 'pa-card pa-card-pad' },
+            h('div', { className: 'pa-card-head' }, h('h3', { className: 'pa-card-title' }, h(Icon, { name: 'inbox', size: 16 }), tx(t, 'brief.weekly.distribution'))),
+            h('div', { className: 'pa-brief-bars' },
+              statuses.map(function (status) {
+                const count = w.byStatus ? (w.byStatus[status] || 0) : 0
+                return h('div', { key: status, className: 'pa-brief-bar-row' },
+                  h('span', null, tx(t, 'status.' + status)),
+                  h('span', { className: 'pa-brief-bar-track' }, h('span', { className: 'pa-brief-bar-fill', style: { width: Math.round(count / total * 100) + '%' } })),
+                  h('span', { className: 'pa-brief-bar-count' }, String(count)))
+              }))),
+          h('section', { className: 'pa-card pa-card-pad' },
+            h('div', { className: 'pa-card-head' }, h('h3', { className: 'pa-card-title' }, h(Icon, { name: 'check', size: 16 }), tx(t, 'brief.weekly.completedList'))),
+            h(BriefTaskList, { items: w.completedThisWeek, t: t, onOpenTask: props.onOpenTask, empty: tx(t, 'brief.weekly.completedEmpty'), limit: 8 }))),
+        h('section', { className: 'pa-card pa-card-pad' },
+          h('div', { className: 'pa-card-head' }, h('h3', { className: 'pa-card-title' }, h(Icon, { name: 'calendar', size: 16 }), tx(t, 'brief.weekly.dueList'))),
+          h(BriefTaskList, { items: w.dueThisWeek, t: t, onOpenTask: props.onOpenTask, empty: tx(t, 'brief.weekly.dueEmpty'), limit: 8 })),
+        h('p', { className: 'pa-brief-meta' }, h(Icon, { name: 'info', size: 13 }), tx(t, 'brief.weekly.note'))
+      )
+    }
+
+    function QuadrantsView(props) {
+      const t = props.t
+      const q = props.quadrants
+      return h(Fragment, null,
+        h('p', { className: 'pa-brief-meta' }, h(Icon, { name: 'info', size: 13 }), tx(t, 'brief.quadrant.rule')),
+        h('div', { className: 'pa-quadrant-grid' },
+          (q.groups || []).map(function (group) {
+            const all = group.tasks || []
+            return h('section', { key: group.key, className: 'pa-quadrant', 'data-quadrant': group.key },
+              h('div', { className: 'pa-quadrant-head' },
+                h('div', null,
+                  h('h3', { className: 'pa-quadrant-title' }, tx(t, 'brief.quadrant.' + group.key)),
+                  h('p', { className: 'pa-quadrant-hint' }, tx(t, 'brief.quadrant.hint.' + group.key))),
+                h('span', { className: 'pa-quadrant-count' }, String(all.length))),
+              all.length ? h('ul', { className: 'pa-quadrant-list' },
+                all.slice(0, 12).map(function (item) {
+                  return h('li', { key: item.id },
+                    h('button', { type: 'button', className: 'pa-brief-mini-task', onClick: function () { props.onOpenTask(item.id) } },
+                      h(PriorityBadge, { priority: item.priority }),
+                      h('span', { className: 'pa-brief-mini-title' }, item.title),
+                      item.due ? h('span', { className: 'pa-due', 'data-overdue': item.overdue ? 'true' : 'false' }, h(Icon, { name: 'calendar', size: 12 }), dueLabel(t, item.due)) : null))
+                }),
+                all.length > 12 ? h('button', { type: 'button', className: 'pa-link pa-brief-more', onClick: function () { props.onTab('tasks') } }, tx(t, 'brief.quadrant.more', { n: all.length - 12 })) : null
+              ) : h('p', { className: 'pa-quadrant-empty' }, tx(t, 'brief.quadrant.empty')))
+          }))
+      )
+    }
+
+    function BriefTab(props) {
+      const t = props.t
+      const state = props.state
+      const [view, setView] = useState('daily')
+      const briefs = state.briefs
+      const views = [['daily', 'brief.daily'], ['weekly', 'brief.weekly'], ['quadrants', 'brief.quadrants']]
+      const head = h('div', { className: 'pa-panel-head' },
+        h('div', null,
+          h('h2', { className: 'pa-panel-title' }, tx(t, 'brief.title')),
+          h('p', { className: 'pa-panel-sub' }, tx(t, 'brief.subtitle'))))
+      if (!state.counts || !state.counts.total) {
+        return h('section', { className: 'pa-panel' }, head,
+          h('div', { className: 'pa-empty' },
+            h(Icon, { name: 'calendarCheck', size: 28 }),
+            h('h3', { className: 'pa-empty-title' }, tx(t, 'brief.empty')),
+            h('div', { className: 'pa-empty-actions' },
+              h('button', { type: 'button', className: 'pa-btn pa-btn-primary', onClick: props.onNewTask }, h(Icon, { name: 'plus', size: 16 }), tx(t, 'tasks.new')))))
+      }
+      let body = null
+      if (!briefs) body = h('div', { className: 'pa-empty compact' }, h('p', { className: 'pa-empty-body' }, tx(t, 'brief.empty')))
+      else if (view === 'daily') body = h(DailyBrief, { t: t, daily: briefs.daily, onOpenTask: props.onOpenTask, onTab: props.onTab, generatedAt: briefs.generatedAt })
+      else if (view === 'weekly') body = h(WeeklyBrief, { t: t, weekly: briefs.weekly, onOpenTask: props.onOpenTask })
+      else body = h(QuadrantsView, { t: t, quadrants: briefs.quadrants, onOpenTask: props.onOpenTask, onTab: props.onTab })
+      return h('section', { className: 'pa-panel' }, head,
+        h('div', { className: 'pa-brief-segment', role: 'group', 'aria-label': tx(t, 'brief.viewLabel') },
+          views.map(function (entry) {
+            return h('button', {
+              key: entry[0], type: 'button', className: 'pa-brief-seg-btn',
+              'aria-pressed': view === entry[0] ? 'true' : 'false',
+              onClick: function () { setView(entry[0]) },
+            }, tx(t, entry[1]))
+          })),
+        body
+      )
+    }
+
     function AssistantTab(props) {
       const t = props.t
       const state = props.state
@@ -2191,6 +2766,14 @@ window.__ModuleLoader__.load({
         if (!state) return
         await runAction({ action: 'set_mode', mode: state.mode === 'active' ? 'paused' : 'active' })
       }
+      const mascotRunning = Boolean(state && state.mascot && state.mascot.running)
+      const mascotTheme = (state && state.mascot && state.mascot.theme) || (state && state.settings && state.settings.mascotTheme) || 'sprout'
+      async function toggleMascot() {
+        await runAction({
+          action: mascotRunning ? 'mascot_stop' : 'mascot_start',
+          theme: mascotTheme, lang: clientLang(t),
+        })
+      }
       async function sendMessage(text) {
         const messages = (state && state.messages) || []
         const last = messages[messages.length - 1]
@@ -2226,6 +2809,7 @@ window.__ModuleLoader__.load({
       const counts = state.counts || {}
       const tabs = [
         { id: 'overview', key: 'tab.overview', icon: 'spark' },
+        { id: 'brief', key: 'tab.brief', icon: 'calendarCheck' },
         { id: 'tasks', key: 'tab.tasks', icon: 'inbox', count: counts.active || 0, tone: 'accent' },
         { id: 'notices', key: 'tab.notices', icon: 'bell', count: counts.unread || 0, tone: 'hot' },
         { id: 'decisions', key: 'tab.decisions', icon: 'flag', count: counts.openDecisions || 0, tone: 'hot' },
@@ -2235,6 +2819,9 @@ window.__ModuleLoader__.load({
       if (tab === 'overview') content = h(Overview, {
         t: t, state: state, busy: busy, runAction: runAction,
         onNewTask: openNewTask, onTab: setTab, onOpenTask: openTask, onAskTask: askTask, onResume: toggleMode,
+      })
+      else if (tab === 'brief') content = h(BriefTab, {
+        t: t, state: state, onOpenTask: openTask, onTab: setTab, onNewTask: openNewTask,
       })
       else if (tab === 'tasks') content = h(TasksTab, {
         t: t, state: state, busy: busy, runAction: runAction,
@@ -2277,6 +2864,14 @@ window.__ModuleLoader__.load({
                     h('button', { type: 'button', className: 'pa-btn pa-btn-sm', disabled: busy, onClick: function () { void toggleMode() }, title: tx(t, state.mode === 'active' ? 'header.pause' : 'header.resume') },
                       h(Icon, { name: state.mode === 'active' ? 'pause' : 'play', size: 14 }),
                       h('span', { className: 'pa-btn-label-hide' }, tx(t, state.mode === 'active' ? 'header.pause' : 'header.resume'))),
+                    h('button', {
+                      type: 'button', className: 'pa-btn pa-btn-sm pa-mascot-btn',
+                      'data-running': mascotRunning ? 'true' : 'false', disabled: busy,
+                      onClick: function () { void toggleMascot() },
+                      title: tx(t, mascotRunning ? 'mascot.stopTitle' : 'mascot.startTitle'),
+                      'aria-label': tx(t, mascotRunning ? 'mascot.stopTitle' : 'mascot.startTitle'),
+                    }, h(Icon, { name: 'spark', size: 14 }),
+                    h('span', { className: 'pa-btn-label-hide' }, tx(t, mascotRunning ? 'mascot.stop' : 'mascot.start'))),
                     h('button', { type: 'button', className: 'pa-btn pa-btn-sm pa-icon-btn', onClick: function () { void load(true) }, disabled: refreshing, 'aria-label': tx(t, 'header.refresh'), title: tx(t, 'header.refresh') },
                       refreshing ? h(Spinner, { size: 15 }) : h(Icon, { name: 'refresh', size: 16 })),
                     h('button', { type: 'button', className: 'pa-btn pa-btn-sm pa-icon-btn', onClick: function () { setSettingsOpen(true) }, 'aria-label': tx(t, 'header.settings'), title: tx(t, 'header.settings') }, h(Icon, { name: 'settings', size: 16 })),

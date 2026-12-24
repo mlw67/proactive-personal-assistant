@@ -15,12 +15,16 @@ Compatible with **DSH Desktop 0.3.0-rc.4**. The framework ships with an **empty 
 - **Bounded proactive advancement** — authorise a task for N rounds. A local heartbeat starts one round only when daily budget, cooldown and quiet hours allow. The assistant works in your workspace using DSH tools, then must finish with a checkpoint: `queued`, `waiting`, `review` or `paused`. A lease pauses a round that never reports back. Only you can mark a task `done`.
 - **Reminders and tips without token cost** — timed reminders, snoozing, due-soon and overdue alerts, missing-next-step tips, stalled-task nudges and an optional daily focus. Duplicate rules are suppressed, stale alerts auto-archive, and background rule ticks never call a model.
 - **Decisions that resume work** — when blocked by a choice or missing approval, the assistant creates a decision in your inbox with up to four options and trade-offs. It waits. Your answer can put the task back in the queue for its next round. The assistant may only record an answer you explicitly gave.
-- **A real workbench** — the sidebar **Personal Agent** panel has Overview, Tasks, Notices, Decisions, Assistant and Settings views. It follows DSH light/dark theme tokens and reflows on narrow windows. All static labels are localised in Chinese and English.
+- **Briefs and quadrants** — a Briefs tab shows Today, This week, and an importance × urgency Eisenhower grid. These views are calculated live from the ledger, never mutate tasks, and never call a model.
+- **Natural-language task drafting** — in New task, write a sentence and click **Draft this task for me**. One explicit one-shot call to the default DSH model fills a reviewable draft of title, outcome, next step, done-when criteria, priority, due date, tags and notes. It never creates the task by itself.
+- **A real workbench** — the sidebar **Personal Agent** panel has Overview, Briefs, Tasks, Notices, Decisions, Assistant and Settings views. It follows DSH light/dark theme tokens and reflows on narrow windows. All static labels are localised in Chinese and English.
 - **One dedicated assistant session** — `Personal Agent · 主动助理` has seven compact `pa_*` tools and a scoped guide. No plugin prompt or tool is injected into any other session.
-- **Original desktop mascot** — Little Sprout has four animated states (idle, thinking, alert, happy), a pending-count bubble, drag and position memory, click-to-focus DSH, a right-click menu and optional Windows startup shortcut. It reads one local state projection; it never calls a model.
+- **Desktop mascots, controlled from the plugin** — start or stop the mascot right from the Personal Agent header. Choose the original **Little Sprout** or the **Datawhale whale** in Settings; switching while running restarts it with the new character. Each has four animated states, a pending-count bubble, drag and position memory, click-to-focus DSH, a right-click menu and an optional Windows startup shortcut. It reads one local state projection; it never calls a model.
 - **Local and quiet** — everything is stored in DSH's local `storage-domain` (`personal_agent`). There is no telemetry, external network request, CDN dependency, third-party sprite or background daemon.
 
 ![Little Sprout states](docs/mascot-preview.png)
+
+![Datawhale whale states](docs/mascot-preview-datawhale.png)
 
 ## Install
 
@@ -36,8 +40,8 @@ No build, no `npm install`, no Python package install, no API key.
 
 2. **Add it to DSH** — open **Plugins → Add plugin**, choose the repository root (the folder containing `package.json`). DSH links this local bundle and activates it.
 3. **Open the workspace** — click **Personal Agent** in the left sidebar. You should see the blank “Give your first goal somewhere to grow” welcome, with no seeded tasks. A new session, **`Personal Agent · 主动助理`**, appears in the session list. If not, verify the plugin is enabled, then refresh or restart DSH.
-4. **Optional mascot** — after DSH has ticked once:
-   - Windows: double-click `mascot/start.cmd`.
+4. **Optional mascot** — open **Personal Agent** and use the **Start mascot / Stop mascot** button in the header, or switch between Little Sprout and the Datawhale whale in Settings. Manual launch is also available:
+   - Windows: double-click `mascot/start.cmd` (or `start.cmd --theme datawhale`).
    - macOS / Linux: run `sh mascot/start.sh` (needs Python 3.9+ with Tk).
    - Windows auto-start: run `powershell -ExecutionPolicy Bypass -File .\mascot\install-autostart.ps1`; add `-Remove` to undo.
 
@@ -45,10 +49,12 @@ To uninstall, disable or remove the plugin in Plugins; stop the mascot with `mas
 
 ## First use
 
-1. Select **New task**, give it a title, and optionally add a desired outcome, next action, done-when criteria, due date and tags. Keep “Let the assistant advance this” off for an ordinary reminder-only task.
+1. Select **New task**. You can start with the **Turn a sentence into a task draft** box: describe what you want in plain language and click **Draft this task for me**. The draft fills the form but never creates the task — review it and create it yourself. Fields not mentioned in your text are reported as missing rather than invented. Or fill the title and optional outcome, next action, done-when criteria, due date and tags directly. Keep “Let the assistant advance this” off for an ordinary reminder-only task.
 2. Open the task to edit it, mark it **done**, send it back, or **hand it to the assistant**. Granting autonomy creates a round allowance; you can stop it at any time.
 3. Use **Notices → New reminder** for a timed reminder, or talk to the assistant in the dedicated session / **Assistant** tab. Chat cannot create or change tasks unless you clearly ask it to.
 4. When a round produces a result, the task lands in **Awaiting you**. Confirm it or send it back. When the assistant needs a choice, it lands in **Decisions**. Nothing else starts until budget, cooldown, quiet hours and your authorisation all allow it.
+
+Open **Briefs** for Today's top three, this week's status and due/completed summary, or the four-quadrant view (important = P0/P1; urgent = overdue or due today; paused/done stay out).
 
 ## Install footprint and token design
 
@@ -56,10 +62,12 @@ To uninstall, disable or remove the plugin in Plugins; stop the mascot with `mas
 | --- | --- |
 | Install | Copy/link one local folder; no build script, no runtime npm dependencies, no daemon |
 | Background rule tick | Local JavaScript only; zero model calls |
+| Briefs / quadrants | Pure local aggregation; no model calls |
 | Other DSH sessions | Zero plugin prompt text, zero `pa_*` tools |
 | Dedicated assistant session | Seven scoped tools plus a ~750-character guide |
 | Model snapshot | Compact counts/focus/open decisions by default; task scope or explicit list only when requested |
 | Authorised rounds | One tiny wake instruction per round; bounded by per-task rounds, daily limit, cooldown, quiet hours and lease |
+| Draft task | One short one-shot call only when you click the button; inputs stay local until sent to your configured provider |
 
 The budget counts proactive wake rounds, not a hard monetary limit. Tool calls, subagents and model quota inside a round are governed by DSH and your provider.
 
@@ -77,6 +85,7 @@ Editable in the workbench and persisted in the local ledger:
 | Due-soon window | 24 hours |
 | Stale threshold | 2 days without update |
 | Daily focus | on, from 09:00 local time |
+| Mascot character | Little Sprout (original); selectable Datawhale whale |
 
 Advanced users may set `workspaceDir`, `tickMs`, `mascotStatePath` and initial values in the installed profile's Cordis config. By default the assistant uses the first workspace reported by DSH. Initial config defaults are written once; later workbench edits stay in the ledger.
 
@@ -87,7 +96,9 @@ Advanced users may set `workspaceDir`, `tickMs`, `mascotStatePath` and initial v
 - The control plane enforces ledger-level rules: models cannot set `done`, change scope fields in an active round, exceed round budgets, skip checkpoints, or self-authorise. **It is not an OS sandbox.** DSH permissions, workspace boundaries, approvals and provider quotas still govern real tool powers. Do not grant authority or capabilities you would not want the assistant to exercise.
 - DSH must be running for proactive rounds and reminders. One assistant session runs at a time, and at most one autonomy round is active globally.
 - No built-in calendar/mail/message sync. Extend through DSH tools or skills under your own permissions.
+- Task drafting requires a configured DSH default model; if no model is available it returns a clear error and creates nothing.
 - The mascot is fully verified on Windows; on other systems Tk behaviour and focus/open fallbacks depend on the desktop environment.
+- Starting or switching the mascot from the workbench requires local Python 3.9+ with Tkinter. The plugin only stops the process recorded in its own `mascot.pid`. The Datawhale name and character belong to their respective rights holder; follow their brand guidance.
 - Compatible with DSH Desktop 0.3.0-rc.4; rapid harness changes may require updates.
 
 ## Development
@@ -104,5 +115,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/AUTONOMY-PROTOCOL.md](do
 **Mozilla Public License 2.0 ([MPL-2.0](LICENSE))**.
 
 You may use, modify, commercially use and redistribute this framework, including in a larger work with independent plugins or proprietary modules. If you modify and distribute a file that is Covered Software — for example `client.js`, `lib/*.js` or `mascot/mascot.py` — that file must remain available under MPL-2.0 with source and licence notice for recipients. New independent files may use other terms as long as they do not restrict rights in the Covered Software. MPL-2.0 includes an express patent grant. All original artwork, including Little Sprout, is provided under the same licence in this repository; see [mascot/README.md](mascot/README.md) for replacement guidance.
+
+**Datawhale whale note:** the Datawhale name, marks and character belong to Datawhale and their respective rights holder. They are not part of this project's copyright grant. The whale frames in this repository are a fan redraw based on the reference material you supplied; confirm and follow Datawhale's brand guidance before public redistribution or commercial use.
 
 > History: the initial `v1.0.0` release was published under MIT. Starting with `v1.0.1`, the maintainer has relicensed the project under MPL-2.0. Copies already obtained under MIT remain usable under those MIT terms; later versions and modifications are distributed under MPL-2.0.

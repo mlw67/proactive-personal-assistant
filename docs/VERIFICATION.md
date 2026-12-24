@@ -1,6 +1,15 @@
 # 验证记录
 
-日期：2026-12-23。当前对象：`dsh-proactive-personal-assistant@1.0.1`（下文的 DSH 与 UI 实测在 1.0.0 上完成；1.0.1 的变更只涉及许可证、版本号、代码文件头与测试/文档，并已重跑全部本地检查）。
+日期：2026-12-24。当前对象：`dsh-proactive-personal-assistant@1.0.2`。
+
+## 1.0.2：简报、自然语言拆解、小精灵主题与直接启停
+
+- 本地自动检查：`npm test` **27/27 通过**；`npm run check` 通过（验证版本一致、许可证/源码头、两种主题共 64 帧、7 个工具及领域无关性）；Host/Client 与两个 Python 脚本语法检查通过。含一条旧账本兼容回归：1.0.1 的 `global.settings` 没有 `mascotTheme` 时仍可打开，读取回退 `sprout`，之后可正常保存新主题。
+- 在全新的隔离 DSH 0.3.0-rc.4 `web` profile 中重新安装当前工作区 bundle；Host 日志 ready，`GET /personal-agent/state` 含 `briefs.daily / weekly / quadrants` 和 `mascot` 状态。
+- 通过真实 Host action 创建 6 条带不同优先级/期限/状态的测试任务并完成/送审两条；核对了今日前置任务、逾期、本周完成/到期/新建与四象限分组。今日/本周/四象限有数据后在无头 Chrome 的真实 DSH 页面逐项打开检查，布局与计数正常；未发现功能缺陷。
+- 小精灵：通过 Host API/界面顶部按钮启动与停止 `datawhale` 主题进程；读取独立测试 home 下的 `mascot.log` 确认 `Datawhale whale started`；在运行中把设置从小芽切到 Datawhale 再切回，均自动停止旧进程并启动新进程（PID 变化，日志确认两个主题）；实际桌面截图确认蓝鲸窗口、气泡与透明背景正常。未触碰用户真实的 `~/.personal-agent` 任务状态。
+- 自然语言拆解：真实 `draft_task` action 在无 API Key 的隔离 profile 中返回结构化 `LLM_CALL_FAILED` 且没有创建任务，验证了错误路径与路由；前端在浏览器中临时拦截该 action 返回假草稿后，成功回填标题、目标结果、下一步、完成标准、优先级、截止日、标签与备注，并显示草稿提示（此为前端联调 mock，不是实际模型输出）；`lib/task-draft.js` 的提示词、解析、归一化、缺失字段与错误码由单元测试覆盖。真实模型成功返回需在已配置默认模型的 profile 中验证。
+- 小精灵进程控制模块有独立单测覆盖路径解析、候选解释器、非法主题拒绝和状态检查；`mascot.py` 仍只用标准库与 Tk。Datawhale 形象按所提供参考重新绘制，归属说明见 README。
 
 ## 1.0.1：MPL-2.0 协议变更后的回归
 
@@ -9,11 +18,11 @@
 - 再次执行 `node --check`（Host/Client 源码）、`python -m py_compile`、`npm test`（15/15）与 `npm run check`：全部通过。
 - 此版本不改变运行时任务/提醒/自动推进/UI 逻辑；未发现需要修复的功能缺陷。CI 已调整为仅在 `main` 分支 push 与 pull request 时触发，避免打 tag 时重复跑同一提交。
 
-## 自动化检查
+## 自动化检查（v1.0.2）
 
-- `npm test`：**15/15** 通过（普通 Node，不依赖安装任何包）。
-- `npm run check`：通过。检查包清单/导出、bundle patch、本地化元数据、详情图、原创图标、4×8 小精灵帧、脚本不依赖 Pillow、无原领域任务内容。
-- `npm pack --dry-run`：67 个文件，打包大小约 **602 KB**，解压约 **867 KB**。
+- `npm test`：**27/27** 通过（普通 Node，不依赖安装任何包）。
+- `npm run check`：通过。检查版本一致、包清单/导出、bundle patch、许可证/源码头、本地化元数据、详情图、原创图标、两主题共 64 帧小精灵素材、脚本不依赖 Pillow、无原领域任务内容。
+- `npm pack --dry-run`：104 个文件，打包大小约 **1.07 MiB**，解压约 **1.40 MiB**；无 `node_modules`、`__pycache__` 或 `.tmp`。
 - `python -m py_compile mascot/mascot.py scripts/build_mascot_assets.py`：通过。
 
 ## DSH 0.3.0-rc.4 隔离装载
@@ -26,7 +35,7 @@
 4. 通过真实 HTTP action 路由完成：创建/编辑/完成/重开任务、创建提示与定时提醒、snooze/ack、模式暂停/恢复、开启/停止授权、修改设置。检查了返回的最终状态与持久投影。
 5. 用独立无头 Chrome 打开隔离 DSH Web：
    - 侧栏 **Personal Agent** 可进入插件页面；
-   - 总览、任务、提醒、待拍板、助理、设置六个视图均可渲染；
+- 总览、任务、提醒、待拍板、助理、设置等视图均可渲染（v1.0.2 又新增了「简报」标签，见顶部）。
    - 通过界面成功**新建任务**，字段写入并回到列表；
    - 通过界面成功**新建提醒**、点「知道了」；通过界面修改并**保存设置**；
    - 浅色与深色主题均检查；1418×902 与 390×844 宽度下无横向页面溢出；

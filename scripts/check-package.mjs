@@ -27,7 +27,7 @@ const licenseText = await read('LICENSE')
 assert.match(licenseText, /^Mozilla Public License Version 2\.0/)
 assert.match(licenseText, /Exhibit A - Source Code Form License Notice/)
 assert.match(licenseText, /Exhibit B - "Incompatible With Secondary Licenses" Notice/)
-for (const sourceFile of ['client.js', 'index.js', 'lib/engine.js', 'lib/plugin.js', 'lib/schema.js', 'lib/tools.js', 'mascot/mascot.py']) {
+for (const sourceFile of ['client.js', 'index.js', 'lib/engine.js', 'lib/plugin.js', 'lib/schema.js', 'lib/tools.js', 'lib/briefs.js', 'lib/mascot-control.js', 'lib/task-draft.js', 'mascot/mascot.py']) {
   const sourceText = await read(sourceFile)
   assert.ok(sourceText.includes('Mozilla Public'), `${sourceFile} must carry the MPL source-form notice`)
   assert.ok(sourceText.includes('https://mozilla.org/MPL/2.0/'), `${sourceFile} must include the MPL notice URL`)
@@ -48,6 +48,8 @@ assert.doesNotMatch(patch, /[A-Z]:[\\/]|研究|飞书|时序|乌萨奇/i, 'the s
 
 const client = await read('client.js')
 assert.match(client, new RegExp(`id:\\s*'${pkg.name}'`))
+assert.match(client, new RegExp(`const VERSION = '${pkg.version.replace(/\./g, '\\.')}'`))
+assert.match(await read('lib/schema.js'), /mascotTheme: z\.enum\(MASCOT_THEMES\)\.optional\(\),/, 'new settings must remain optional for older ledgers')
 assert.match(client, /sidebar\.panellist/)
 assert.match(client, /personal-agent\/state/)
 assert.match(client, /personal-agent\/actions/)
@@ -78,14 +80,20 @@ assert.match(preview, /width="640" height="300" viewBox="0 0 640 300"/)
 assert.doesNotMatch(preview, /<script|<style|<image|<foreignObject|\son\w+\s*=|<text\b|href="https?:/)
 
 const states = ['idle', 'thinking', 'alert', 'happy']
-for (const state of states) {
-  const files = (await readdir(path.join(root, 'mascot', 'assets', state))).filter((name) => /^frame-\d\d\.png$/.test(name))
-  assert.equal(files.length, 8, `${state} must ship 8 animation frames`)
-  assert.equal(await exists(`mascot/assets/${state}/frame-00.png`), true)
+const themes = ['sprout', 'datawhale']
+for (const theme of themes) {
+  for (const state of states) {
+    const files = (await readdir(path.join(root, 'mascot', 'assets', theme, state))).filter((name) => /^frame-\d\d\.png$/.test(name))
+    assert.equal(files.length, 8, `${theme}/${state} must ship 8 animation frames`)
+    assert.equal(await exists(`mascot/assets/${theme}/${state}/frame-00.png`), true)
+  }
+  assert.equal(await exists(`mascot/assets/${theme}/icon.png`), true)
 }
 const mascot = await read('mascot/mascot.py')
 assert.doesNotMatch(mascot, /^\s*(from|import)\s+PIL\b/m, 'the installed mascot must not require Pillow')
 assert.match(mascot, /personal-agent\/mascot@1/)
+assert.match(mascot, /datawhale/)
+assert.equal(await exists('docs/mascot-preview-datawhale.png'), true)
 
 // The shipped runtime and user-facing docs must not carry any domain seed.
 const shippedText = []
@@ -112,4 +120,4 @@ async function walk(dir) {
   }
 }
 await walk(root)
-console.log(`package check passed: ${pkg.name}@${pkg.version}, ${(total / 1024).toFixed(1)} KiB source+assets, ${guides.length} scoped tools, ${states.length * 8} mascot frames`)
+console.log(`package check passed: ${pkg.name}@${pkg.version}, ${(total / 1024).toFixed(1)} KiB source+assets, ${guides.length} scoped tools, ${themes.length} themes / ${states.length * 8 * themes.length} mascot frames`)

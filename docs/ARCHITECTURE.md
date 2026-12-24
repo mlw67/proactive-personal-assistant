@@ -20,7 +20,9 @@
 │  ├─ commands:   /pa status|pause|resume|console                       │
 │  ├─ agents:     ensureConsole() → "Personal Agent · 主动助理"        │
 │  ├─ timer:      every tickMs (default 15s) → runTick()                │
-│  └─ mascot:     atomically write ~/.personal-agent/mascot-state.json  │
+│  ├─ briefs:     buildBriefs() — daily / weekly / quadrants (read-only)│
+│  ├─ draft:      one-shot task draft (only on an explicit click)       │
+│  └─ mascot:     write state projection; start/stop via mascot-control │
 │                               │                                       │
 │                    PersonalAgentEngine (pure JS)                     │
 │      tasks · notices · decisions · runs · events  ← storage-domain    │
@@ -35,11 +37,11 @@
 
 DSH Web page                        Client plugin (client.js)
   sidebar.panellist ───────────────▶ "Personal Agent" 入口
-  main[key=personal-agent] ─────────▶ 五标签页工作台 + 设置
+  main[key=personal-agent] ─────────▶ 六标签页工作台 + 设置
   fetch(state/actions) ◀────────────▶ Host 路由（owner only for POST）
 
 Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
-  Tk PNG frames + local state  ◀────  Host 投影
+  sprout | datawhale Tk PNG frames ◀─ Host 投影 / mascot-control spawn
 ```
 
 ### Host 引擎
@@ -70,6 +72,12 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 4. 通过 `sessionController.prompt()` 入队一条极短的自动推进指令；
 5. 如果入队失败，`engine.failClaim()` 回滚轮次计数、把 run 标成 `failed`、任务重回 `queued`；
 6. `publishMascot()` 写小精灵状态。
+
+新增的纯模块：
+
+- `lib/briefs.js`：根据任务记录计算今日简报、本周简报（周一到周日）和艾森豪威尔四象限；只读、不调用模型。`getUiState()` 的 `briefs` 字段来自它。
+- `lib/task-draft.js`：构造一段一次性模型提示并严格解析 JSON 草稿（`title`, `outcome`, `nextAction`, `acceptance`, `priority`, `due`, `tags`, `notes`）；不写账本。由 `plugin.js` 的 `draftTaskFromText()` 调用当前默认模型。
+- `lib/mascot-control.js`：用 argv 数组（不经 shell 拼接）启动本地 `mascot.py`，读取 `mascot.pid` 并只停止该 PID 指向的存活进程；`status/start/stop` 返回结构化结果。`--theme sprout|datawhale` 决定素材。
 
 回合是否成功不以「入队成功」为准，以模型调用 `pa_autonomy_checkpoint` 为准。未回报的轮次由下一次 tick 的租约检查暂停。
 
@@ -139,12 +147,14 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 
 | 方法 | 路径 | 作用 |
 | --- | --- | --- |
-| `GET` | `/personal-agent/state` | 完整 UI 投影：counts/budget/tasks/notices/decisions/events/runs/messages/settings/health |
+| `GET` | `/personal-agent/state` | 完整 UI 投影：counts/budget/tasks/notices/decisions/events/runs/messages/settings/briefs/mascot/health |
 | `POST` | `/personal-agent/actions` | 本机 owner 动作入口；非 owner 返回 403 |
 
-支持动作：`create_task`, `update_task`, `complete_task`, `reopen_task`, `delete_task`, `set_autonomy`, `resolve_decision`, `create_notice`, `ack_notice`, `ack_all_notices`, `snooze_notice`, `ask_assistant`, `set_mode`, `update_settings`。
+支持动作：`create_task`, `update_task`, `complete_task`, `reopen_task`, `delete_task`, `set_autonomy`, `resolve_decision`, `create_notice`, `ack_notice`, `ack_all_notices`, `snooze_notice`, `ask_assistant`, `draft_task`, `set_mode`, `update_settings`, `mascot_start`, `mascot_stop`。
 
 `ask_assistant` 把消息入队到专属会话，消息带可选任务上下文前缀；页面通过轮询 state 读取转录。自动唤醒指令以 `【主动推进 · ` 开头，在 UI 转录中过滤掉其指令正文，只保留助理对用户的可见回复。POST 成功后 Host 写小精灵投影，并可能提前触发一次节拍。
+
+`draft_task` 仅在用户点击「拆解成草稿」时调用一次默认模型（60 秒超时）；输出经过严格 JSON 解析；失败不会创建或修改任务。`mascot_start` / `mascot_stop` 是 owner-only 的本地进程控制；`update_settings` 若改变了 `mascotTheme` 且小精灵正在运行，会先停止旧进程再以新主题启动。`GET state` 的 `mascot` 字段由 Host 读取 PID 与主题得出，不来自模型。
 
 ## 6. 模型工具接口
 
@@ -164,7 +174,7 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
   - `sidebar.panellist`：id `personal-agent`，order 24，label 读取 locale，图标为当前色 SVG；
   - `main`：key `personal-agent`，渲染 `App`；
 - `App` 使用普通 `fetch` 轮询 state；所有写动作走 `runAction`，错误显示成可关闭 banner。5 秒一次刷新、页面隐藏时暂停。
-- UI 组件按标签组织但都在一个模块内：`Overview`、`TasksTab`/`TaskCard`、`NoticesTab`/`NoticeCard`、`DecisionsTab`/`DecisionCard`、`AssistantTab`、`SettingsModal`、`TaskForm`、`NoticeForm`。
+- UI 组件按标签组织但都在一个模块内：`Overview`、`BriefTab`（`DailyBrief` / `WeeklyBrief` / `QuadrantsView`）、`TasksTab`/`TaskCard`、`NoticesTab`/`NoticeCard`、`DecisionsTab`/`DecisionCard`、`AssistantTab`、`SettingsModal`、`TaskForm`（含自然语言草稿区）、`NoticeForm`。
 - 静态文案全部经 `t()`；辅助 `tx()` 只负责 `{name}` 插值与缺省回退。没有 HTML 注入：唯一 `dangerouslySetInnerHTML` 用于固定字符串 `STYLES`。
 - 模态框支持 Escape、初始焦点、Tab 焦点循环与恢复之前的焦点；表单有标签与错误文本。
 - 样式只用 `--dsw-alias-*` 主题变量与 `color-mix`，不读取其他插件 DOM，不向 body 追加第二应用。
@@ -188,8 +198,9 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 | `staleDays` | 2 | 1–30 |
 | `digestEnabled` | true | 布尔 |
 | `digestHour` | 9 | 0–23 |
+| `mascotTheme`（运行时设置） | `sprout` | `sprout` 或 `datawhale`；仅存于 `global.settings`，在设置中修改 |
 
-上述数值/布尔设置也是工作台「设置」中的可改字段，存入 `global.settings` 后立即生效；超出范围的值被钳制，非数字被拒绝。**配置值只用于首次初始化**（`engine.initialize`）。之后修改界面设置会持久覆盖，不会因重载被配置改回。`workspaceDir`、`tickMs`、`mascotStatePath` 属于装载层，不存为运行时可改字段。
+上述数值/布尔设置也是工作台「设置」中的可改字段，存入 `global.settings` 后立即生效；超出范围的值被钳制，非数字被拒绝，`mascotTheme` 只接受 `sprout` / `datawhale`。**配置值只用于首次初始化**（`engine.initialize`）。之后修改界面设置会持久覆盖，不会因重载被配置改回。`workspaceDir`、`tickMs`、`mascotStatePath` 属于装载层，不存为运行时可改字段。
 
 默认工作区选择的理由：插件是 profile 级安装，本身不属于某个用户任务；DSH 的 workspace registry 列出了用户的当前工作区，若配置没写死，取第一项更符合「刚安装就能用」的目的。需要精确控制时请写 `workspaceDir`。
 
@@ -198,6 +209,7 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 | 机制 | 效果 |
 | --- | --- |
 | 规则 tick 纯 JS | 提醒/预警/状态/预算零模型调用 |
+| 简报与四象限 | 只读聚合，无模型参与、无任务写入 |
 | 浏览器模块独立于模型上下文 | 工作台源码大小不进入任何请求 |
 | 专属会话作用域 | 唯一的 7 个工具和守则不对其他会话可见 |
 | 小快照 + 任务范围 | 工具读账本默认只返回必要摘要，事件/完整列表不自动灌入 |
@@ -205,7 +217,7 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 | 串行代码维护状态 | 不靠模型推理来「记住预算」或「防重复」 |
 | 失败回滚/租约 | 失败不会导致无限重试烧 Token |
 
-安装/启动本身不发出任何模型请求，专属会话初始为空；只有用户发消息或某个已授权轮次被 claim 后才会调用 DSH 的模型。
+安装/启动本身不发出任何模型请求，专属会话初始为空；只有用户发消息、点击「拆解成草稿」，或某个已授权轮次被 claim 后才会调用 DSH 的模型。
 
 ## 10. 可扩展点
 
@@ -213,4 +225,4 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 - 增加模型工具：写入 `lib/tools.js`，保持作用域，更新 README 的 7 工具表与 `check-package.mjs` 数量断言。
 - 增加视图：在 `client.js` 的 tabs 数组加一项并实现内容组件；新增静态文案同时加到 `ZH` 与 `EN`。
 - 增加外部集成：不要在控制面直接硬编码凭据。优先做一个 Skill 或在 DSH 权限下由助理调用工具；任何外发/付费/删除都需要明确用户授权。
-- 换角色：替换 `mascot/assets/<state>/frame-*.png`；`mascot.py` 只依赖纯标准库。或改 `scripts/build_mascot_assets.py` 重新生成。
+- 换角色：替换 `mascot/assets/<theme>/<state>/frame-*.png`（当前 `sprout`、`datawhale`）；`mascot.py` 只依赖纯标准库。或改 `scripts/build_mascot_assets.py` 重新生成；`datawhale` 名称与角色归其权利人，见 README 许可说明。

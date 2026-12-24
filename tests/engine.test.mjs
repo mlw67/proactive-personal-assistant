@@ -260,6 +260,36 @@ test('notices and decisions validate input and keep a history', async () => {
   assert.equal((await engine.resolveDecision(free.decisionId, { text: 'Atlas' })).ok, true)
 })
 
+test('settings accept a mascot theme, project briefs into UI state, and tag mascot snapshots', async () => {
+  const { engine } = await setup()
+  assert.equal(engine._global().settings.mascotTheme, 'sprout')
+  const changed = await engine.updateSettings({ mascotTheme: 'datawhale' }, { now: T0 })
+  assert.equal(changed.ok, true)
+  assert.equal(changed.settings.mascotTheme, 'datawhale')
+  assert.equal((await engine.updateSettings({ mascotTheme: 'unknown' })).code, 'INVALID_SETTING')
+  const ui = engine.getUiState({ now: T0 })
+  assert.equal(ui.briefs.daily.date, '2026-12-23')
+  assert.equal(ui.briefs.weekly.weekStart, '2026-12-21')
+  assert.equal(ui.briefs.quadrants.groups.length, 4)
+  assert.equal(engine.getMascotState(T0).theme, 'datawhale')
+})
+
+test('a 1.0.1 ledger without mascotTheme opens with a safe sprout fallback', async () => {
+  const { domain, engine } = await setup()
+  await engine.createTask({ title: 'Legacy task' })
+  const oldGlobal = { ...domain.global.get(), settings: { ...domain.global.get().settings } }
+  delete oldGlobal.settings.mascotTheme
+  await domain.global.set(oldGlobal)
+  const upgraded = new PersonalAgentEngine(domain, { workspaceDir: 'C:/workspace', clock: () => T0 })
+  await upgraded.initialize({}, T0)
+  assert.equal(upgraded._global().settings.mascotTheme, undefined)
+  assert.equal(upgraded.getMascotState(T0).theme, 'sprout')
+  assert.equal(upgraded.getUiState({ now: T0 }).tasks.length, 1)
+  const saved = await upgraded.updateSettings({ mascotTheme: 'datawhale' }, { now: T0 })
+  assert.equal(saved.ok, true)
+  assert.equal(saved.settings.mascotTheme, 'datawhale')
+})
+
 test('tool snapshot is compact and task-scoped without the full event log', async () => {
   const { engine } = await setup()
   await engine.createTask({ title: 'Snapshot test', nextAction: 'Look' })

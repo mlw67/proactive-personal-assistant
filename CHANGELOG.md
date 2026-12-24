@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.2 — 2026-12-24
+
+- 新增「简报与四象限」页：今日简报、本周简报、艾森豪威尔（重要 × 紧急）四象限，全部由本地账本确定性计算。
+- 「新建任务」重新支持自然语言拆解：一次点击将一段描述整理成标题、目标结果、下一步、完成标准、优先级、截止日、标签与备注草稿；只填入草稿，不自动创建任务。
+- 在 Personal Agent 工作台顶部可直接启动 / 关闭桌面小精灵，并在设置中切换「小芽」与 Datawhale 专属小鲸；运行中切换形象会自动重启。
+- 新增原创 Datawhale 蓝色小鲸四态精灵素材（32 帧）与预览图，启动器支持 `--theme` 与按上次状态继承主题。
+- 新增 `briefs` / `taskDraft` / 小精灵进程控制模块与测试；版本一致性与双主题素材纳入包检查。
+
 ## 1.0.1 — 2026-12-23
 
 - License changed from MIT to **MPL-2.0** for this and future versions. `v1.0.0` copies already published under MIT retain their original terms.

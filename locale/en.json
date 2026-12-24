@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Proactive personal agent assistant",
-    "description": "A local-first personal agent framework for DeepSeek Harness: a local task/notice/decision ledger, budgeted autonomy rounds, due and stalled nudges, a daily focus notice, a dedicated assistant session, the sidebar Personal Agent workspace, and the optional original desktop mascot Little Sprout. Open Personal Agent in the sidebar to use it. Tools are injected only into the dedicated assistant session, and rule ticks never call a model. All data stays in the local DSH storage-domain with no telemetry or external requests; the model runs only during authorised rounds or when you message it.",
+    "description": "A local-first personal agent framework for DeepSeek Harness: a task/notice/decision ledger, budgeted autonomy rounds, due and stalled nudges, daily/weekly briefs and an Eisenhower quadrant view, one-shot natural-language task drafting, a dedicated assistant session, the Personal Agent workspace, and switchable desktop mascots — original Little Sprout and the Datawhale whale — with start/stop right in the workbench. Rule ticks, briefs and quadrants are computed locally without calling a model. Data stays in the local DSH storage-domain with no telemetry or external requests; the model is used only when you message, click “Draft this task” or an authorised proactive round begins.",
     "detail": "docs/DETAIL.en.md"
   }
 }
