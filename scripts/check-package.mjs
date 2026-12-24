@@ -11,7 +11,9 @@ const read = (rel) => readFile(path.join(root, rel), 'utf8')
 const exists = async (rel) => { try { await stat(path.join(root, rel)); return true } catch { return false } }
 
 const pkg = JSON.parse(await read('package.json'))
+const { PLUGIN_VERSION } = await import('../lib/constants.js')
 assert.equal(pkg.name, 'dsh-proactive-personal-assistant')
+assert.equal(PLUGIN_VERSION, pkg.version, 'Host window metadata and manifest versions must match')
 assert.equal(pkg.type, 'module')
 assert.equal(pkg.license, 'MPL-2.0')
 assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')
@@ -27,7 +29,7 @@ const licenseText = await read('LICENSE')
 assert.match(licenseText, /^Mozilla Public License Version 2\.0/)
 assert.match(licenseText, /Exhibit A - Source Code Form License Notice/)
 assert.match(licenseText, /Exhibit B - "Incompatible With Secondary Licenses" Notice/)
-for (const sourceFile of ['client.js', 'index.js', 'lib/engine.js', 'lib/plugin.js', 'lib/schema.js', 'lib/tools.js', 'lib/briefs.js', 'lib/mascot-control.js', 'lib/task-draft.js', 'mascot/mascot.py']) {
+for (const sourceFile of ['client.js', 'index.js', 'lib/engine.js', 'lib/plugin.js', 'lib/schema.js', 'lib/tools.js', 'lib/briefs.js', 'lib/mascot-control.js', 'lib/task-draft.js', 'lib/threads.js', 'lib/artifacts.js', 'mascot/mascot.py']) {
   const sourceText = await read(sourceFile)
   assert.ok(sourceText.includes('Mozilla Public'), `${sourceFile} must carry the MPL source-form notice`)
   assert.ok(sourceText.includes('https://mozilla.org/MPL/2.0/'), `${sourceFile} must include the MPL notice URL`)

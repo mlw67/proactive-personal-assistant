@@ -65,6 +65,7 @@ Host 以 `【主动推进 · 第 round/maxRounds 轮】<任务标题>` 开头，
 
 - `pa_task_update` 在非活动轮次对话中也不能设 `done` → `DONE_REQUIRES_USER`；需要设 `review` 时若无前序 `lastProgress`，必须带 `note`，否则 `SUMMARY_REQUIRED`。
 - 自动轮次内的工作总结必须非空、最多 4000 字符；产物路径会规整为数组，最多 20 条。
+- 工作台「生成产物」只展示这些已记录的 `run.artifacts`，并用 `(taskId, runId, index)` 重新核对；没有任意文件路径接口。文本/Markdown 可直接在面板中改并保存（≤1 MB，mtime+size 冲突保护，产生 `artifact_saved` 事件）；XLSX 只读预览或由助理在工作区修改；这些用户界面操作不会改变 checkpoint、轮次或状态机。
 - `waiting` 前必须有同任务 open decision，否则 `DECISION_REQUIRED`。
 - 若请求 `queued` 但 `roundsUsed >= maxRounds`，checkpoint 会把最终状态落为 `paused`。
 - 所有 `activeRun` 校验都核对任务与 run 的关联及“当前活动轮次”身份；过期/取消/完成后再回报返回 `RUN_NOT_ACTIVE` 或 `RUN_NOT_FOUND`。

@@ -1,6 +1,15 @@
 # 验证记录
 
-日期：2026-12-24。当前对象：`dsh-proactive-personal-assistant@1.0.2`。
+日期：2026-12-24。当前对象：`dsh-proactive-personal-assistant@1.0.3`。
+
+## 1.0.3：任务/提醒就地对话、Markdown、产物预览与旧 Host 诊断
+
+- 本地检查：`npm test` **35/35 通过**；`npm run check` 通过（version、PLUGIN_VERSION、client VERSION 一致，许可证/源码头、双主题 64 帧、7 工具、领域无关性）。新增测试覆盖：Markdown 渲染（含强调内嵌行内代码、危险协议/原始 HTML 不注入）、上下文前缀往返与旧格式兼容、真实 XLSX fixture（多工作表、日期/布尔/换行）、文本保存冲突保护、`taskArtifacts` 去重与 `artifact_saved` 事件。
+- v1.0.2 启动小精灵报 `未知操作: mascot_start` 的诊断：desktop profile 的 `node_modules` 已是 v1.0.2（`lib/plugin.js` 含 `mascot_start`），但 DSH 主进程从 **2026-12-23 15:50** 起一直未退出，早于 10:24 的插件更新——Host 仍是升级前加载的旧模块。v1.0.3 新增 `health.hostVersion`；用无 `hostVersion` 的隔离 state 模拟旧 Host，验证页面出现「完全退出并重新打开 DSH」banner，点击小精灵按钮只显示该提示，不再抛出原始 `UNKNOWN_ACTION`。实际桌面应用需在升级后完全退出再重新打开才能载入新 Host。
+- 在全新隔离 DSH 0.3.0-rc.4 `web` profile 中安装当前工作区 bundle 并启动；`GET /personal-agent/state` 返回 `health.hostVersion === '1.0.3'` 与 `features`，`taskArtifacts` 含 4 个测试产物（Markdown、文本、XLSX、PNG）。为测试从零构造临时账本与临时文件，未写入用户的真实 `~/.personal-agent` 账本或原任务产物。
+- 真实 Host action 验证：`artifact_preview` 对 Markdown/文本/图片/XLSX 返回正确类型与内容（XLSX 工作表为「计划与重点」「风险」并解析出日期、布尔、换行）；不存在的 `(taskId, runId, index)` 返回 `ARTIFACT_NOT_FOUND`；`artifact_save` 写回原路径、返回新 size/mtime 并生成 `artifact_saved` 事件，用旧 mtime/size 再保存返回 `ARTIFACT_CONFLICT`。
+- 真实无头 Chrome UI 验证：任务详情显示「生成产物」4 项与内嵌对话；报告 Markdown 预览渲染出 strong/mark/红色/绿色/del/表格；直接修改报告并点保存后磁盘内容更新且出现「已保存」；XLSX 模态可切两个工作表并显示多行单元格，文本模态可进入修改，图片可加载（176×184）；任务对话发送后消息带任务 context 并在同卡片线程中出现；提醒 N-0001 的「和助理聊聊」展开后，发送的消息在 `state.messages` 中带 `{kind:'notice', id:'N-0001'}` 并于下一次轮询显示在提醒线程；两个 context 共用同一 console session。
+- 没有可用的模型 API Key：所以**没有**验证真实模型对任务/提醒问题的回复、真实助理生成的 Markdown、以及助理收到修改产物要求后实际改写 XLSX。用浏览器临时拦截 state 响应注入一条假助手 Markdown 回复，验证了 Assistant 标签的真实 DOM 渲染与上下文标签；测试结束后已恢复原始 fetch。Markdown 解析、渲染标签、XSS 防护与文本/XLSX 预览逻辑由单测和真实产物实测覆盖。真实模型路径需在已配置 DSH 默认模型的 profile 中验证。
 
 ## 1.0.2：简报、自然语言拆解、小精灵主题与直接启停
 
@@ -18,11 +27,11 @@
 - 再次执行 `node --check`（Host/Client 源码）、`python -m py_compile`、`npm test`（15/15）与 `npm run check`：全部通过。
 - 此版本不改变运行时任务/提醒/自动推进/UI 逻辑；未发现需要修复的功能缺陷。CI 已调整为仅在 `main` 分支 push 与 pull request 时触发，避免打 tag 时重复跑同一提交。
 
-## 自动化检查（v1.0.2）
+## 自动化检查（v1.0.3）
 
-- `npm test`：**27/27** 通过（普通 Node，不依赖安装任何包）。
-- `npm run check`：通过。检查版本一致、包清单/导出、bundle patch、许可证/源码头、本地化元数据、详情图、原创图标、两主题共 64 帧小精灵素材、脚本不依赖 Pillow、无原领域任务内容。
-- `npm pack --dry-run`：104 个文件，打包大小约 **1.07 MiB**，解压约 **1.40 MiB**；无 `node_modules`、`__pycache__` 或 `.tmp`。
+- `npm test`：**35/35** 通过（普通 Node，不依赖安装任何包）。
+- `npm run check`：通过。检查版本一致（`pkg.version`、`PLUGIN_VERSION`、`client VERSION`）、包清单/导出、bundle patch、许可证/源码头、本地化元数据、详情图、原创图标、两主题共 64 帧小精灵素材、脚本不依赖 Pillow、无原领域任务内容。
+- `npm pack --dry-run`：106 个文件，打包大小约 **1.09 MiB**，解压约 **1.48 MiB**；无 `node_modules`、`__pycache__` 或 `.tmp`。
 - `python -m py_compile mascot/mascot.py scripts/build_mascot_assets.py`：通过。
 
 ## DSH 0.3.0-rc.4 隔离装载

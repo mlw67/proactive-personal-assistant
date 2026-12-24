@@ -290,6 +290,31 @@ test('a 1.0.1 ledger without mascotTheme opens with a safe sprout fallback', asy
   assert.equal(saved.settings.mascotTheme, 'datawhale')
 })
 
+test('UI state exposes latest task artifacts once, and artifact edits add an audit event', async () => {
+  const { domain, engine } = await setup()
+  await engine.createTask({ title: 'Artifact task' })
+  const run = (id, round, startedAt, artifacts) => ({
+    id, taskId: 'T-001', round, state: 'completed', outcome: 'review', summary: 'done', artifacts,
+    startedAt, leaseExpiresAt: startedAt, endedAt: startedAt,
+  })
+  await domain.table('runs').put('R-0001', run('R-0001', 1, new Date(T0 + 1000).toISOString(), ['C:/out/a.md', 'C:/out/b.xlsx']))
+  await domain.table('runs').put('R-0002', run('R-0002', 2, new Date(T0 + 2000).toISOString(), ['C:/out/a.md', 'C:/out/c.png']))
+  const ui = engine.getUiState({ now: T0 + 3000 })
+  assert.deepEqual(ui.taskArtifacts['T-001'].map((item) => item.name), ['a.md', 'c.png', 'b.xlsx'])
+  assert.deepEqual(ui.taskArtifacts['T-001'].map((item) => item.round), [2, 2, 1])
+  assert.equal(ui.taskArtifacts['T-001'][0].taskId, 'T-001')
+  assert.equal(ui.taskArtifacts['T-001'][0].runId, 'R-0002')
+  assert.equal(ui.taskArtifacts['T-001'][0].index, 0)
+  assert.equal(ui.taskArtifacts['T-001'][0].path, 'C:/out/a.md')
+  const recorded = await engine.recordArtifactEdit('T-001', 'C:/out/a.md', 42)
+  assert.equal(recorded.ok, true)
+  const event = engine.listEvents()[0]
+  assert.equal(event.type, 'artifact_saved')
+  assert.equal(event.actor, 'user')
+  assert.equal(event.data.name, 'a.md')
+  assert.equal((await engine.recordArtifactEdit('T-999', 'C:/out/a.md', 1)).code, 'TASK_NOT_FOUND')
+})
+
 test('tool snapshot is compact and task-scoped without the full event log', async () => {
   const { engine } = await setup()
   await engine.createTask({ title: 'Snapshot test', nextAction: 'Look' })

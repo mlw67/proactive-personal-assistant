@@ -17,6 +17,7 @@ Compatible with **DSH Desktop 0.3.0-rc.4**. The framework ships with an **empty 
 - **Decisions that resume work** — when blocked by a choice or missing approval, the assistant creates a decision in your inbox with up to four options and trade-offs. It waits. Your answer can put the task back in the queue for its next round. The assistant may only record an answer you explicitly gave.
 - **Briefs and quadrants** — a Briefs tab shows Today, This week, and an importance × urgency Eisenhower grid. These views are calculated live from the ledger, never mutate tasks, and never call a model.
 - **Natural-language task drafting** — in New task, write a sentence and click **Draft this task for me**. One explicit one-shot call to the default DSH model fills a reviewable draft of title, outcome, next step, done-when criteria, priority, due date, tags and notes. It never creates the task by itself.
+- **Contextual chat, safe Markdown and editable artifacts** — every expanded task has an inline conversation with the assistant; each notice can open its own. Messages carry a task/notice context tag into the same dedicated session and also appear in Assistant. Assistant replies render Markdown (lists, bold, strikethrough, `==highlight==`, `!!red risk!!`, `++green advice++`, tables, code and safe links) without executing raw HTML. Recorded task artifacts are listed under **Generated artifacts**: click to preview Markdown/text/image/XLSX (built-in offline XLSX reader, first 200 rows × 30 columns per sheet); UTF-8 text/Markdown files up to 1 MB can be edited and saved in place with an mtime/size conflict guard. For XLSX and other binaries, send an instruction to the assistant, which edits in the workspace and reports back.
 - **A real workbench** — the sidebar **Personal Agent** panel has Overview, Briefs, Tasks, Notices, Decisions, Assistant and Settings views. It follows DSH light/dark theme tokens and reflows on narrow windows. All static labels are localised in Chinese and English.
 - **One dedicated assistant session** — `Personal Agent · 主动助理` has seven compact `pa_*` tools and a scoped guide. No plugin prompt or tool is injected into any other session.
 - **Desktop mascots, controlled from the plugin** — start or stop the mascot right from the Personal Agent header. Choose the original **Little Sprout** or the **Datawhale whale** in Settings; switching while running restarts it with the new character. Each has four animated states, a pending-count bubble, drag and position memory, click-to-focus DSH, a right-click menu and an optional Windows startup shortcut. It reads one local state projection; it never calls a model.
@@ -47,6 +48,10 @@ No build, no `npm install`, no Python package install, no API key.
 
 To uninstall, disable or remove the plugin in Plugins; stop the mascot with `mascot/stop.cmd` / `stop.sh` and remove its optional startup shortcut. Disabling does not erase your ledger.
 
+### Important after upgrading
+
+DSH can hot-refresh the plugin interface, but the **Host only loads new code when DSH starts**. After updating a plugin, **fully quit and reopen DeepSeek Harness** — refreshing the page or reopening the sidebar is not enough. If the new **Start mascot** button returns `未知操作: mascot_start` (unknown action), the UI has updated while the Host is still the old version; this was the v1.0.2 rollout symptom, not a mascot logic failure. v1.0.3 compares `health.hostVersion` with the UI version, shows a clear full-restart banner, and stops the mascot button from raising that raw error. Check that Settings shows version `1.0.3` before trying again.
+
 ## First use
 
 1. Select **New task**. You can start with the **Turn a sentence into a task draft** box: describe what you want in plain language and click **Draft this task for me**. The draft fills the form but never creates the task — review it and create it yourself. Fields not mentioned in your text are reported as missing rather than invented. Or fill the title and optional outcome, next action, done-when criteria, due date and tags directly. Keep “Let the assistant advance this” off for an ordinary reminder-only task.
@@ -55,6 +60,8 @@ To uninstall, disable or remove the plugin in Plugins; stop the mascot with `mas
 4. When a round produces a result, the task lands in **Awaiting you**. Confirm it or send it back. When the assistant needs a choice, it lands in **Decisions**. Nothing else starts until budget, cooldown, quiet hours and your authorisation all allow it.
 
 Open **Briefs** for Today's top three, this week's status and due/completed summary, or the four-quadrant view (important = P0/P1; urgent = overdue or due today; paused/done stay out).
+
+Expand a task and use **Talk this through with the assistant** at the bottom (three starter prompts included), or open **Talk to assistant** on any notice. Threads are tagged with the task/notice ID so they stay together in Assistant too. Open **Generated artifacts** → any file to preview; switch to **Edit** for Markdown/text, or type an instruction under **Ask the assistant to change this artifact** for XLSX and binaries.
 
 ## Install footprint and token design
 
@@ -68,6 +75,8 @@ Open **Briefs** for Today's top three, this week's status and due/completed summ
 | Model snapshot | Compact counts/focus/open decisions by default; task scope or explicit list only when requested |
 | Authorised rounds | One tiny wake instruction per round; bounded by per-task rounds, daily limit, cooldown, quiet hours and lease |
 | Draft task | One short one-shot call only when you click the button; inputs stay local until sent to your configured provider |
+| Inline task / notice chat | One model call only when you send; normal DSH session quota applies |
+| Artifact preview | Local only; Markdown/text/image and an offline XLSX preview. No model call |
 
 The budget counts proactive wake rounds, not a hard monetary limit. Tool calls, subagents and model quota inside a round are governed by DSH and your provider.
 

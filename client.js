@@ -15,7 +15,9 @@ window.__ModuleLoader__.load({
     const PANEL_ID = 'personal-agent'
     const STATE_ROUTE = 'personal-agent/state'
     const ACTION_ROUTE = 'personal-agent/actions'
-    const VERSION = '1.0.2'
+    const VERSION = '1.0.3'
+    const XLSX_PREVIEW_ROWS = 200
+    const XLSX_PREVIEW_COLS = 30
 
     const STYLES = `
 .pa-page {
@@ -328,6 +330,9 @@ window.__ModuleLoader__.load({
 .pa-compose-input { flex:1; min-height:40px; max-height:150px; resize:none; padding:9px 11px; border-radius:12px; line-height:1.55; background:var(--pa-card); }
 .pa-send-btn { flex:0 0 auto; width:38px; height:38px; padding:0; border-radius:12px; }
 .pa-chat-foot { margin:6px 2px 0; color:var(--pa-text-3); font-size:11px; line-height:1.55; }
+.pa-chat-format { margin-top:4px; color:var(--pa-text-3); font-size:10.5px; line-height:1.6; }
+.pa-chat-format .pa-markdown { display:inline; }
+.pa-chat-format .pa-md-p { display:inline; margin:0; }
 
 /* Forms and modals */
 .pa-modal-backdrop { position:fixed; inset:0; z-index:10000; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(4, 14, 14, .48); backdrop-filter:blur(3px); }
@@ -459,6 +464,107 @@ window.__ModuleLoader__.load({
 .pa-footer { margin-top:22px; color:var(--pa-text-3); font-size:11px; line-height:1.6; display:flex; flex-wrap:wrap; gap:5px 10px; align-items:center; }
 .pa-footer-dot { width:3px; height:3px; border-radius:50%; background:var(--pa-text-3); opacity:.6; }
 
+/* Markdown in assistant bubbles and artifact previews */
+.pa-banner[data-tone="warn"] { color:var(--pa-warn); border-color:color-mix(in srgb, var(--pa-warn) 28%, var(--pa-border)); background:color-mix(in srgb, var(--pa-warn) 8%, var(--pa-card)); }
+.pa-restart-banner { margin-bottom:12px; }
+.pa-msg-bubble.pa-md-content { white-space:normal; }
+.pa-msg-context { display:block; margin:-1px 0 6px; padding-bottom:4px; border-bottom:0.5px solid var(--pa-border); color:var(--pa-text-3); font-size:10.5px; line-height:1.4; }
+.pa-msg[data-role="user"] .pa-msg-context { color:color-mix(in srgb, var(--pa-fg) 82%, transparent); border-bottom-color:color-mix(in srgb, var(--pa-fg) 24%, transparent); }
+.pa-markdown { min-width:0; overflow-wrap:anywhere; line-height:1.7; }
+.pa-markdown > :first-child { margin-top:0; }
+.pa-markdown > :last-child { margin-bottom:0; }
+.pa-md-p { margin:0 0 7px; white-space:pre-wrap; }
+.pa-md-heading { margin:12px 0 5px; font-size:13.5px; line-height:1.5; font-weight:650; color:var(--pa-text); }
+.pa-md-heading[data-level="1"], .pa-md-heading[data-level="2"] { font-size:14.5px; }
+.pa-md-list { list-style:none; margin:0 0 7px; padding:0; display:flex; flex-direction:column; gap:3px; }
+.pa-md-li { display:flex; align-items:flex-start; gap:5px; margin:0; padding:0; }
+.pa-md-marker { flex:none; min-width:13px; color:var(--pa-accent); font-weight:650; font-variant-numeric:tabular-nums; }
+.pa-md-li[data-ordered="false"] .pa-md-marker { color:var(--pa-text-3); }
+.pa-md-li-body { flex:1; min-width:0; }
+.pa-md-code { padding:1px 4px; border-radius:4px; background:color-mix(in srgb, var(--pa-text) 8%, transparent); font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:.93em; }
+.pa-md-pre { margin:7px 0; padding:9px 11px; overflow:auto; border-radius:9px; background:color-mix(in srgb, var(--pa-text) 7%, transparent); font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:11.5px; line-height:1.6; white-space:pre; }
+.pa-md-pre code { background:transparent; padding:0; }
+.pa-md-quote { margin:7px 0; padding:2px 0 2px 10px; border-left:2px solid var(--pa-accent); color:var(--pa-text-2); }
+.pa-md-mark { background:color-mix(in srgb, var(--pa-warn) 27%, transparent); color:inherit; padding:0 2px; border-radius:3px; }
+.pa-md-danger { color:var(--pa-bad); font-weight:650; }
+.pa-md-good { color:var(--pa-good); font-weight:650; }
+.pa-md-del { color:var(--pa-text-3); text-decoration:line-through; }
+.pa-md-link { color:var(--pa-accent); text-decoration:underline; text-underline-offset:2px; }
+.pa-md-hr { border:0; border-top:0.5px solid var(--pa-border); margin:10px 0; }
+.pa-md-table-wrap { margin:7px 0; overflow:auto; border:0.5px solid var(--pa-border); border-radius:8px; }
+.pa-md-table { border-collapse:collapse; min-width:100%; font-size:11.5px; line-height:1.5; }
+.pa-md-table th, .pa-md-table td { padding:5px 8px; border-bottom:0.5px solid var(--pa-border); border-right:0.5px solid var(--pa-border); text-align:left; vertical-align:top; }
+.pa-md-table th { background:var(--pa-soft); color:var(--pa-text); font-weight:600; white-space:nowrap; }
+.pa-md-table tr:last-child td { border-bottom:0; }
+.pa-md-table th:last-child, .pa-md-table td:last-child { border-right:0; }
+
+/* Inline task / notice conversation */
+.pa-notice-actions + .pa-notice-actions { margin-top:4px; }
+.pa-context-chat { margin-top:12px; padding:10px 11px; border:0.5px solid var(--pa-border); border-radius:12px; background:color-mix(in srgb, var(--pa-base) 62%, var(--pa-card)); display:flex; flex-direction:column; gap:7px; }
+.pa-context-chat-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 9px; }
+.pa-context-chat-title { display:inline-flex; align-items:center; gap:5px; color:var(--pa-text); font-size:12px; line-height:1.5; font-weight:600; }
+.pa-context-chat-hint { flex:1 1 200px; color:var(--pa-text-3); font-size:10.5px; line-height:1.5; }
+.pa-context-chat-scroll { max-height:220px; overflow:auto; display:flex; flex-direction:column; gap:6px; }
+.pa-context-empty { margin:0; color:var(--pa-text-3); font-size:11.5px; line-height:1.6; }
+.pa-context-msg { display:flex; min-width:0; }
+.pa-context-msg[data-role="user"] { justify-content:flex-end; }
+.pa-context-msg-bubble { max-width:92%; min-width:0; padding:7px 10px; border-radius:4px 12px 12px 12px; background:var(--pa-soft); color:var(--pa-text); font-size:12.5px; line-height:1.65; overflow-wrap:anywhere; white-space:pre-wrap; }
+.pa-context-msg[data-role="user"] .pa-context-msg-bubble { border-radius:12px 4px 12px 12px; background:color-mix(in srgb, var(--pa-accent) 11%, var(--pa-soft)); }
+.pa-context-msg[data-role="assistant"] .pa-context-msg-bubble { white-space:normal; }
+.pa-context-pending { display:inline-flex; align-items:center; gap:4px; color:var(--pa-text-3); font-size:11px; line-height:1.5; }
+.pa-context-starters { display:flex; flex-wrap:wrap; gap:5px; }
+.pa-context-starter { padding:4px 9px; border:0.5px solid var(--pa-border); border-radius:999px; background:var(--pa-card); color:var(--pa-text-2); font:inherit; font-size:11px; line-height:1.5; text-align:left; cursor:pointer; }
+.pa-context-starter:hover:not(:disabled) { color:var(--pa-text); border-color:var(--pa-border-strong); background:var(--pa-hover); }
+.pa-context-starter:disabled { opacity:.55; cursor:default; }
+.pa-context-compose { display:flex; align-items:flex-end; gap:6px; }
+.pa-context-input { flex:1; min-width:0; min-height:34px; max-height:110px; resize:vertical; padding:7px 9px; border-radius:10px; font-size:12.5px; line-height:1.5; }
+.pa-context-send { flex:none; height:33px; width:35px; padding:0; }
+
+/* Generated artifacts */
+.pa-artifacts { margin-top:12px; padding:10px 11px; border:0.5px solid var(--pa-border); border-radius:12px; background:color-mix(in srgb, var(--pa-accent) 4%, var(--pa-card)); }
+.pa-artifacts-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; }
+.pa-artifact-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.pa-artifact { display:flex; align-items:center; gap:8px; width:100%; min-width:0; padding:8px 9px; border:0.5px solid var(--pa-border); border-radius:10px; background:var(--pa-card); color:inherit; font:inherit; text-align:left; cursor:pointer; transition:border-color .15s ease, background .15s ease; }
+.pa-artifact:hover { border-color:var(--pa-border-strong); background:var(--pa-hover); }
+.pa-artifact:focus-visible { outline:2px solid var(--pa-accent); outline-offset:2px; }
+.pa-artifact-icon { flex:none; width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:8px; color:var(--pa-accent); background:color-mix(in srgb, var(--pa-accent) 10%, transparent); }
+.pa-artifact-copy { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.pa-artifact-name { display:block; color:var(--pa-text); font-size:12px; line-height:1.5; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pa-artifact-meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; color:var(--pa-text-3); font-size:11px; line-height:1.5; }
+.pa-artifact .pa-artifact-meta { display:block; margin:0; font-size:10.5px; }
+.pa-artifact-open { flex:none; display:inline-flex; align-items:center; gap:3px; color:var(--pa-accent); font-size:10.5px; font-weight:600; }
+.pa-artifact-modal { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.pa-artifact-state { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:150px; padding:18px; text-align:center; color:var(--pa-text-3); font-size:12px; }
+.pa-artifact-state p { margin:0; line-height:1.65; }
+.pa-artifact-error { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; color:var(--pa-bad); font-size:11.5px; line-height:1.6; }
+.pa-artifact-error > span { flex:1 1 240px; min-width:0; overflow-wrap:anywhere; }
+.pa-artifact-meta-item { display:inline-flex; align-items:center; gap:4px; }
+.pa-artifact-meta-path { flex:1 1 240px; min-width:0; overflow-wrap:anywhere; font-size:10.5px; color:var(--pa-text-3); }
+.pa-artifact-viewbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:7px; }
+.pa-artifact-mode { display:inline-flex; gap:2px; padding:3px; border-radius:11px; background:var(--pa-soft); }
+.pa-artifact-save-row { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+.pa-artifact-saved { display:inline-flex; align-items:center; gap:4px; color:var(--pa-good); font-size:11.5px; }
+.pa-artifact-editor { width:100%; min-height:300px; max-height:52vh; resize:vertical; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:12px; line-height:1.65; white-space:pre; }
+.pa-artifact-pre { margin:0; max-height:52vh; overflow:auto; padding:12px; border:0.5px solid var(--pa-border); border-radius:12px; background:var(--pa-base); font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:12px; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
+.pa-artifact-markdown { max-height:52vh; overflow:auto; padding:14px 16px; border:0.5px solid var(--pa-border); border-radius:12px; background:var(--pa-base); font-size:14px; line-height:1.72; }
+.pa-artifact-image-wrap { display:flex; justify-content:center; padding:4px; background:var(--pa-base); border:0.5px solid var(--pa-border); border-radius:12px; }
+.pa-artifact-image { display:block; max-width:100%; max-height:55vh; border-radius:8px; }
+.pa-artifact-sheet-tabs { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:7px; }
+.pa-artifact-sheet-tab { padding:5px 10px; border:0.5px solid var(--pa-border); border-radius:8px; background:var(--pa-card); color:var(--pa-text-2); font:inherit; font-size:11.5px; line-height:1.5; cursor:pointer; }
+.pa-artifact-sheet-tab[aria-selected="true"] { border-color:var(--pa-accent); color:var(--pa-accent); background:color-mix(in srgb, var(--pa-accent) 8%, var(--pa-card)); font-weight:600; }
+.pa-artifact-sheet-name { margin:0 0 7px; color:var(--pa-text-2); font-size:12px; font-weight:600; }
+.pa-artifact-table-wrap { max-height:52vh; overflow:auto; border:0.5px solid var(--pa-border); border-radius:10px; background:var(--pa-base); }
+.pa-artifact-table { border-collapse:collapse; min-width:100%; font-size:11.5px; line-height:1.5; }
+.pa-artifact-table td { max-width:260px; min-width:44px; padding:5px 8px; border-bottom:0.5px solid var(--pa-border); border-right:0.5px solid var(--pa-border); vertical-align:top; white-space:pre-wrap; overflow-wrap:anywhere; }
+.pa-artifact-table tr:first-child td { position:sticky; top:0; z-index:1; background:var(--pa-soft); color:var(--pa-text); font-weight:600; }
+.pa-artifact-table tr:last-child td { border-bottom:0; }
+.pa-artifact-table td:last-child { border-right:0; }
+.pa-artifact-note { margin:0; color:var(--pa-text-3); font-size:11.5px; line-height:1.6; }
+.pa-artifact-ask { display:flex; flex-direction:column; gap:6px; margin-top:1px; padding-top:10px; border-top:0.5px solid var(--pa-border); }
+.pa-artifact-ask-label { display:inline-flex; align-items:center; gap:5px; color:var(--pa-text); font-size:12px; line-height:1.5; font-weight:600; }
+.pa-artifact-ask-row { display:flex; gap:6px; align-items:center; }
+.pa-artifact-ask-input { flex:1; min-width:0; height:34px; padding:0 9px; font-size:12px; }
+
 @media (max-width:860px) {
   .pa-focus-art { flex-basis:118px; }
   .pa-focus-art::before { width:114px; height:114px; }
@@ -495,6 +601,9 @@ window.__ModuleLoader__.load({
   .pa-btn-label-hide { display:none; }
   .pa-brief-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .pa-theme-grid { grid-template-columns:1fr; }
+  .pa-artifact-list { grid-template-columns:1fr; }
+  .pa-artifact-meta-path { flex-basis:100%; }
+  .pa-artifact-ask-row { flex-wrap:wrap; }
 }
 `
 
@@ -747,7 +856,8 @@ window.__ModuleLoader__.load({
       'assistant.thinking': '助理正在思考…',
       'assistant.context': '正在聊：{title}',
       'assistant.clearContext': '取消关联',
-      'assistant.note': '回复由你在 DSH 中选择的模型生成，会消耗相应额度。自动推进的指令不会显示在对话里，但助理的回复会保留。',
+      'assistant.note': '回复由你在 DSH 中选择的模型生成，会消耗相应额度，支持 Markdown 分点与重点标记。自动推进的指令不会显示在对话里，但助理的回复会保留。',
+      'assistant.formatLegend': '格式：**结论加粗** · ==重点高亮== · !!风险标红!! · ~~已完成划掉~~ · ++建议标绿++；用 `-` 或 `1.` 分点。',
       'assistant.offline': '助理会话还没有准备好。请确认插件已启用，然后刷新。',
       'assistant.ctrlEnter': 'Ctrl / ⌘ + Enter 发送',
       'settings.title': '设置',
@@ -897,6 +1007,61 @@ window.__ModuleLoader__.load({
       'error.MASCOT_START_FAILED': '无法启动小精灵。请确认已安装 Python 3.9+ 与 Tkinter，然后重试。',
       'error.MASCOT_STOP_FAILED': '小精灵没能停下来，请稍后再试。',
       'error.INVALID_SETTING': '有设置值不在允许范围内。',
+      'context.task': '任务',
+      'context.notice': '提醒',
+      'contextChat.title': '和助理说这件事',
+      'contextChat.hint': '消息会带上当前任务或提醒，进入专属助理会话；只在你发送时调用模型。',
+      'contextChat.empty': '还没有关于它的对话。可以点下面的提示，或直接写你想问的。',
+      'contextChat.pending': '助理正在思考…',
+      'contextChat.failed': '发送失败，请稍后再试。',
+      'contextChat.open': '和助理聊聊',
+      'contextChat.hide': '收起对话',
+      'contextChat.placeholder': '问问助理…（Ctrl / ⌘ + Enter 发送）',
+      'contextChat.task1': '我下一步先做什么？',
+      'contextChat.task2': '帮我检查这个任务还缺什么',
+      'contextChat.task3': '把下一步拆成 10 分钟能开始的小动作',
+      'contextChat.notice1': '这条提醒为什么会出现？',
+      'contextChat.notice2': '我现在该怎么处理它？',
+      'contextChat.notice3': '帮我判断这件事的轻重缓急',
+      'artifacts.title': '生成产物',
+      'artifacts.round': '第 {round} 轮',
+      'artifacts.open': '预览',
+      'artifacts.modalTitle': '产物预览',
+      'artifacts.loading': '正在读取产物…',
+      'artifacts.loadFailed': '产物读取失败',
+      'artifacts.failed': '产物操作失败',
+      'artifacts.reload': '重新加载',
+      'artifacts.preview': '预览',
+      'artifacts.edit': '修改',
+      'artifacts.viewMode': '预览或修改',
+      'artifacts.editAria': '编辑产物内容',
+      'artifacts.saved': '已保存',
+      'artifacts.save': '保存修改',
+      'artifacts.truncated': '文件较大，只显示前 400 KB；完整内容请用助理查看。',
+      'artifacts.editableHint': '可直接修改文本并保存；保存在原路径。',
+      'artifacts.assistantEditHint': '也可以让助理分析或修改这份产物；助理会在工作区里执行并回报。',
+      'artifacts.askTitle': '让助理修改这份产物',
+      'artifacts.askPlaceholder': '例如：把摘要压缩成 5 条，并标出风险…',
+      'artifacts.askButton': '发给助理',
+      'artifacts.askHint': '发送后会切到「助理」并继续这段任务对话，不会直接覆盖文件。',
+      'artifacts.tooLarge': '文件太大，无法在面板中预览。',
+      'artifacts.previewError': '无法预览这个工作簿：{detail}',
+      'artifacts.notPreviewable': '这种文件类型暂不支持预览；可以继续让助理读取或修改。',
+      'artifacts.sheetEmpty': '这个工作表没有可见内容。',
+      'artifacts.sheets': '工作表',
+      'artifacts.xlsxHint': '只读预览：显示每个工作表前 {rows} 行、{cols} 列；需要改单元格可让助理处理。',
+      'artifacts.previewAlt': '产物图片预览',
+      'host.restartRequired': '插件界面已更新，但正在运行的 DSH Host 仍是旧版本。请完全退出并重新打开 DeepSeek Harness；只刷新页面不够。',
+      'host.outdatedAction': '这个操作需要新版 Host。请完全退出并重新打开 DeepSeek Harness 后再试。',
+      'event.artifact_saved': '保存了产物修改：{name}',
+      'error.ARTIFACT_MISSING': '产物文件不存在或已经被移动。',
+      'error.ARTIFACT_NOT_FOUND': '这条产物记录已经找不到。',
+      'error.ARTIFACT_NOT_FILE': '这个产物路径不是文件。',
+      'error.ARTIFACT_NOT_EDITABLE': '这个文件类型不能直接编辑，请让助理修改。',
+      'error.ARTIFACT_CONFLICT': '文件已在别处被修改，请重新打开预览后再保存。',
+      'error.CONTENT_TOO_LARGE': '内容太大，面板内只适合编辑 1 MB 以内的文本。',
+      'error.ARTIFACT_SAVE_FAILED': '保存失败，请稍后重试。',
+      'error.ARTIFACT_UNREADABLE': '读取产物失败。',
     }
 
     const EN = {
@@ -1148,7 +1313,8 @@ window.__ModuleLoader__.load({
       'assistant.thinking': 'The assistant is thinking…',
       'assistant.context': 'Talking about: {title}',
       'assistant.clearContext': 'Remove context',
-      'assistant.note': 'Replies use the model selected in DSH and consume its quota. Automatic round prompts are hidden here, but assistant replies remain.',
+      'assistant.note': 'Replies use the model selected in DSH and consume its quota. Markdown lists and emphasis are supported; automatic round prompts stay hidden while assistant replies are kept.',
+      'assistant.formatLegend': 'Formatting: **bold takeaway** · ==highlight== · !!red risk!! · ~~done/struck~~ · ++green recommendation++ · `-` or `1.` lists.',
       'assistant.offline': 'The assistant session is not ready. Make sure the plugin is enabled, then refresh.',
       'assistant.ctrlEnter': 'Ctrl / ⌘ + Enter to send',
       'settings.title': 'Settings',
@@ -1298,6 +1464,61 @@ window.__ModuleLoader__.load({
       'error.MASCOT_START_FAILED': 'Could not start the mascot. Make sure Python 3.9+ with Tkinter is installed, then try again.',
       'error.MASCOT_STOP_FAILED': 'The mascot did not stop. Try again in a moment.',
       'error.INVALID_SETTING': 'One of the settings is outside its allowed range.',
+      'context.task': 'Task',
+      'context.notice': 'Notice',
+      'contextChat.title': 'Talk this through with the assistant',
+      'contextChat.hint': 'Messages carry this task or notice into your dedicated assistant session. A model call happens only when you send.',
+      'contextChat.empty': 'No conversation about this yet. Try a starter below, or just write your question.',
+      'contextChat.pending': 'The assistant is thinking…',
+      'contextChat.failed': 'Could not send. Try again in a moment.',
+      'contextChat.open': 'Talk to assistant',
+      'contextChat.hide': 'Hide conversation',
+      'contextChat.placeholder': 'Ask the assistant… (Ctrl / ⌘ + Enter to send)',
+      'contextChat.task1': 'What should I do next?',
+      'contextChat.task2': 'What is still missing from this task?',
+      'contextChat.task3': 'Split the next step into a 10-minute action',
+      'contextChat.notice1': 'Why did this notice appear?',
+      'contextChat.notice2': 'How should I handle it now?',
+      'contextChat.notice3': 'Help me judge how urgent this is',
+      'artifacts.title': 'Generated artifacts',
+      'artifacts.round': 'Round {round}',
+      'artifacts.open': 'Preview',
+      'artifacts.modalTitle': 'Artifact preview',
+      'artifacts.loading': 'Loading artifact…',
+      'artifacts.loadFailed': 'Could not load the artifact',
+      'artifacts.failed': 'Artifact operation failed',
+      'artifacts.reload': 'Reload',
+      'artifacts.preview': 'Preview',
+      'artifacts.edit': 'Edit',
+      'artifacts.viewMode': 'Preview or edit',
+      'artifacts.editAria': 'Edit artifact content',
+      'artifacts.saved': 'Saved',
+      'artifacts.save': 'Save changes',
+      'artifacts.truncated': 'This file is large, so only the first 400 KB is shown. Use the assistant to inspect the rest.',
+      'artifacts.editableHint': 'Edit the text directly and save it at the same path.',
+      'artifacts.assistantEditHint': 'You can also ask the assistant to analyse or modify this artifact in the workspace.',
+      'artifacts.askTitle': 'Ask the assistant to change this artifact',
+      'artifacts.askPlaceholder': 'e.g. compress the summary to five bullets and flag the risks…',
+      'artifacts.askButton': 'Send to assistant',
+      'artifacts.askHint': 'This switches to Assistant and continues the task conversation. The file is not overwritten directly.',
+      'artifacts.tooLarge': 'This file is too large to preview here.',
+      'artifacts.previewError': 'Could not preview this workbook: {detail}',
+      'artifacts.notPreviewable': 'Preview is not available for this file type yet; ask the assistant to read or modify it.',
+      'artifacts.sheetEmpty': 'This sheet has no visible content.',
+      'artifacts.sheets': 'Sheets',
+      'artifacts.xlsxHint': 'Read-only preview: first {rows} rows × {cols} columns of each sheet. Ask the assistant to change cells.',
+      'artifacts.previewAlt': 'Artifact image preview',
+      'host.restartRequired': 'The plugin interface updated, but the running DSH Host is still on an older version. Fully quit and reopen DeepSeek Harness — refreshing the page is not enough.',
+      'host.outdatedAction': 'This action needs a newer Host. Fully quit and reopen DeepSeek Harness, then try again.',
+      'event.artifact_saved': 'Saved artifact changes: {name}',
+      'error.ARTIFACT_MISSING': 'The artifact file is missing or was moved.',
+      'error.ARTIFACT_NOT_FOUND': 'That artifact record could not be found.',
+      'error.ARTIFACT_NOT_FILE': 'That artifact path is not a file.',
+      'error.ARTIFACT_NOT_EDITABLE': 'This file type cannot be edited directly here. Ask the assistant to change it.',
+      'error.ARTIFACT_CONFLICT': 'The file changed elsewhere. Reopen the preview before saving.',
+      'error.CONTENT_TOO_LARGE': 'That content is too large. Inline editing is limited to 1 MB of text.',
+      'error.ARTIFACT_SAVE_FAILED': 'Could not save. Try again in a moment.',
+      'error.ARTIFACT_UNREADABLE': 'Could not read the artifact.',
     }
 
     function translated(t, key, vars) {
@@ -1411,6 +1632,185 @@ window.__ModuleLoader__.load({
       return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
     }
 
+    // A small, dependency-free Markdown reader. It builds React elements
+    // directly (never innerHTML), so assistant output cannot inject markup.
+    // Besides GFM basics it recognises four high-signal emphasis styles:
+    //   ==highlight==   !!red warning!!   ++green positive++   ~~done~~
+    function parseMarkdown(source) {
+      const text = String(source == null ? '' : source).replace(/\r\n?/g, '\n')
+      const lines = text.split('\n')
+      const blocks = []
+      let i = 0
+      const listMatch = function (line) { return line.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/) }
+      const tableSeparator = function (line) {
+        return /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(line)
+      }
+      const splitRow = function (line) {
+        let value = line.trim()
+        if (value.startsWith('|')) value = value.slice(1)
+        if (value.endsWith('|')) value = value.slice(0, -1)
+        return value.split('|').map(function (cell) { return cell.trim() })
+      }
+      const blockStart = function (line) {
+        return /^\s{0,3}(#{1,6})\s+/.test(line) || /^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/.test(line) ||
+          /^\s{0,3}>\s?/.test(line) || /^\s*```/.test(line) || Boolean(listMatch(line))
+      }
+      while (i < lines.length) {
+        const line = lines[i]
+        if (!line.trim()) { i += 1; continue }
+        if (/^\s*```/.test(line)) {
+          const lang = line.trim().slice(3).trim()
+          const code = []
+          i += 1
+          while (i < lines.length && !/^\s*```/.test(lines[i])) { code.push(lines[i]); i += 1 }
+          if (i < lines.length) i += 1
+          blocks.push({ type: 'code', lang: lang, text: code.join('\n') })
+          continue
+        }
+        const heading = line.match(/^\s{0,3}(#{1,6})\s+(.*)$/)
+        if (heading) {
+          blocks.push({ type: 'heading', level: heading[1].length, text: heading[2].replace(/\s+#+\s*$/, '').trim() })
+          i += 1
+          continue
+        }
+        if (/^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/.test(line)) { blocks.push({ type: 'hr' }); i += 1; continue }
+        if (/^\s{0,3}>\s?/.test(line)) {
+          const quoted = []
+          while (i < lines.length && /^\s{0,3}>\s?/.test(lines[i])) { quoted.push(lines[i].replace(/^\s{0,3}>\s?/, '')); i += 1 }
+          blocks.push({ type: 'quote', text: quoted.join('\n') })
+          continue
+        }
+        if (listMatch(line)) {
+          const items = []
+          while (i < lines.length) {
+            const match = listMatch(lines[i])
+            if (match) {
+              items.push({
+                depth: Math.min(4, Math.floor(match[1].replace(/\t/g, '  ').length / 2)),
+                ordered: /^\d/.test(match[2]), marker: match[2], text: match[3],
+              })
+              i += 1
+            } else if (lines[i].trim() && /^\s+/.test(lines[i]) && items.length) {
+              items[items.length - 1].text += '\n' + lines[i].trim()
+              i += 1
+            } else break
+          }
+          blocks.push({ type: 'list', items: items })
+          continue
+        }
+        if (line.includes('|') && i + 1 < lines.length && tableSeparator(lines[i + 1])) {
+          const headers = splitRow(line)
+          const rows = []
+          i += 2
+          while (i < lines.length && lines[i].trim() && lines[i].includes('|')) { rows.push(splitRow(lines[i])); i += 1 }
+          blocks.push({ type: 'table', headers: headers, rows: rows })
+          continue
+        }
+        const paragraph = [line]
+        i += 1
+        while (i < lines.length && lines[i].trim() && !blockStart(lines[i])) {
+          if (lines[i].includes('|') && i + 1 < lines.length && tableSeparator(lines[i + 1])) break
+          paragraph.push(lines[i])
+          i += 1
+        }
+        blocks.push({ type: 'paragraph', text: paragraph.join('\n') })
+      }
+      return blocks
+    }
+
+    function parseInlineMarkdown(text) {
+      const src = String(text == null ? '' : text)
+      const nodes = []
+      const pattern = /(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(__[^_\n]+__)|(~~[^~\n]+~~)|(==[^=\n]+==)|(!![^!\n]+!!)|(\+\+[^+\n]+\+\+)|(\[[^\]\n]+\]\([^)\s]+\))|(\*[^*\n]+\*)|(_[^_\n]+_)/g
+      let last = 0
+      let match
+      while ((match = pattern.exec(src))) {
+        if (match.index > last) nodes.push({ type: 'text', text: src.slice(last, match.index) })
+        const token = match[0]
+        if (token[0] === '`') nodes.push({ type: 'code', text: token.slice(1, -1) })
+        else if (token.startsWith('**') || token.startsWith('__')) nodes.push({ type: 'strong', text: token.slice(2, -2) })
+        else if (token.startsWith('~~')) nodes.push({ type: 'del', text: token.slice(2, -2) })
+        else if (token.startsWith('==')) nodes.push({ type: 'mark', text: token.slice(2, -2) })
+        else if (token.startsWith('!!')) nodes.push({ type: 'danger', text: token.slice(2, -2) })
+        else if (token.startsWith('++')) nodes.push({ type: 'good', text: token.slice(2, -2) })
+        else if (token[0] === '[') {
+          const parts = token.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/)
+          const url = parts ? parts[2] : ''
+          if (parts && /^(https?:\/\/|mailto:)/i.test(url)) nodes.push({ type: 'link', text: parts[1], url: url })
+          else nodes.push({ type: 'text', text: token })
+        } else nodes.push({ type: 'em', text: token.slice(1, -1) })
+        last = pattern.lastIndex
+      }
+      if (last < src.length) nodes.push({ type: 'text', text: src.slice(last) })
+      return nodes
+    }
+
+    function renderInlineMarkdown(text, keyPrefix) {
+      const out = []
+      const lines = String(text == null ? '' : text).split('\n')
+      lines.forEach(function (line, lineIndex) {
+        if (lineIndex) out.push(h('br', { key: keyPrefix + ':br:' + lineIndex }))
+        out.push.apply(out, renderInlineTokens(parseInlineMarkdown(line), keyPrefix + ':' + lineIndex, 0))
+      })
+      return out
+    }
+
+    function renderInlineTokens(nodes, keyPrefix, depth) {
+      const out = []
+      nodes.forEach(function (node, index) {
+        const key = keyPrefix + ':' + index
+        if (node.type === 'text') { out.push(node.text); return }
+        if (node.type === 'code') { out.push(h('code', { key: key, className: 'pa-md-code' }, node.text)); return }
+        if (node.type === 'link') {
+          out.push(h('a', { key: key, className: 'pa-md-link', href: node.url, target: '_blank', rel: 'noreferrer noopener' }, node.text))
+          return
+        }
+        const children = depth < 2 ? renderInlineTokens(parseInlineMarkdown(node.text), key + ':n', depth + 1) : [node.text]
+        if (node.type === 'strong') out.push(h('strong', { key: key }, children))
+        else if (node.type === 'del') out.push(h('del', { key: key, className: 'pa-md-del' }, children))
+        else if (node.type === 'mark') out.push(h('mark', { key: key, className: 'pa-md-mark' }, children))
+        else if (node.type === 'danger') out.push(h('strong', { key: key, className: 'pa-md-danger' }, children))
+        else if (node.type === 'good') out.push(h('strong', { key: key, className: 'pa-md-good' }, children))
+        else if (node.type === 'em') out.push(h('em', { key: key }, children))
+      })
+      return out
+    }
+
+    function renderMarkdownBlocks(blocks) {
+      return (blocks || []).map(function (block, blockIndex) {
+        const key = 'md-' + blockIndex
+        if (block.type === 'heading') {
+          return h('h' + Math.max(3, Math.min(6, block.level + 2)), { key: key, className: 'pa-md-heading', 'data-level': String(block.level) }, renderInlineMarkdown(block.text, key))
+        }
+        if (block.type === 'paragraph') return h('p', { key: key, className: 'pa-md-p' }, renderInlineMarkdown(block.text, key))
+        if (block.type === 'quote') return h('blockquote', { key: key, className: 'pa-md-quote' }, renderInlineMarkdown(block.text, key))
+        if (block.type === 'code') return h('pre', { key: key, className: 'pa-md-pre' }, h('code', null, block.text))
+        if (block.type === 'hr') return h('hr', { key: key, className: 'pa-md-hr' })
+        if (block.type === 'list') {
+          return h('ul', { key: key, className: 'pa-md-list' },
+            block.items.map(function (item, itemIndex) {
+              return h('li', { key: key + '-' + itemIndex, className: 'pa-md-li', 'data-ordered': item.ordered ? 'true' : 'false', style: { marginLeft: (item.depth * 13) + 'px' } },
+                h('span', { className: 'pa-md-marker', 'aria-hidden': 'true' }, item.ordered ? item.marker : '•'),
+                h('span', { className: 'pa-md-li-body' }, renderInlineMarkdown(item.text, key + '-' + itemIndex)))
+            }))
+        }
+        if (block.type === 'table') {
+          return h('div', { key: key, className: 'pa-md-table-wrap' },
+            h('table', { className: 'pa-md-table' },
+              h('thead', null, h('tr', null, block.headers.map(function (cell, index) { return h('th', { key: index }, renderInlineMarkdown(cell, key + '-h-' + index)) }))),
+              block.rows.length ? h('tbody', null, block.rows.map(function (row, rIndex) {
+                return h('tr', { key: rIndex }, row.map(function (cell, cIndex) { return h('td', { key: cIndex }, renderInlineMarkdown(cell, key + '-r-' + rIndex + '-' + cIndex)) }))
+              })) : null))
+        }
+        return null
+      })
+    }
+
+    function Markdown(props) {
+      return h('div', { className: 'pa-markdown' + (props.className ? ' ' + props.className : '') },
+        renderMarkdownBlocks(parseMarkdown(props.text)))
+    }
+
     const ICONS = {
       plus: ['M12 5v14M5 12h14'],
       refresh: ['M20 7v5h-5M4 17v-5h5M19.2 12a7.2 7.2 0 0 0-12.3-5.1L4 9M4.8 12a7.2 7.2 0 0 0 12.3 5.1L20 15'],
@@ -1435,6 +1835,8 @@ window.__ModuleLoader__.load({
       search: ['M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM16.2 16.2L21 21'],
       info: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 11v5M12 8h.01'],
       calendarCheck: ['M4 6h16v15H4V6ZM8 3v5M16 3v5M8.5 14.5l2.3 2.3 4.5-5'],
+      file: ['M6 2.8h8l4.2 4.2V21H6V2.8ZM14 2.8V7h4.2M8.6 12h6.8M8.6 15.4h6.8M8.6 18.8h4.2'],
+      eye: ['M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6ZM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Z'],
     }
 
     function Icon(props) {
@@ -1908,6 +2310,302 @@ window.__ModuleLoader__.load({
         h('p', { className: 'pa-detail-value', 'data-empty': empty ? 'true' : 'false' }, empty ? (props.empty || tx(props.t, 'tasks.detail.empty')) : props.value))
     }
 
+    function threadMessages(messages, context) {
+      if (!context || !Array.isArray(messages)) return []
+      return messages.filter(function (message) {
+        return message && message.context && message.context.kind === context.kind && message.context.id === context.id
+      })
+    }
+
+    function messageContextLabel(t, context) {
+      if (!context || !context.kind) return ''
+      const kind = tx(t, 'context.' + context.kind)
+      const id = context.id || ''
+      const label = context.label && context.label !== id ? ' · ' + context.label : ''
+      return kind + (id ? ' ' + id : '') + label
+    }
+
+    function ContextChat(props) {
+      const t = props.t
+      const context = props.context
+      const messages = props.messages || []
+      const [text, setText] = useState('')
+      const [pending, setPending] = useState(false)
+      const [error, setError] = useState(null)
+      const waitingSeq = useRef(null)
+      const lastSent = useRef('')
+      const scrollRef = useRef(null)
+      const starters = props.starters || []
+      useEffect(function () {
+        if (!pending || waitingSeq.current !== null) return
+        const sent = lastSent.current
+        if (!sent) return
+        for (let i = messages.length - 1; i >= 0; i -= 1) {
+          const message = messages[i]
+          if (message.role === 'user' && message.text === sent) { waitingSeq.current = message.seq == null ? -1 : message.seq; break }
+        }
+      }, [messages, pending])
+      useEffect(function () {
+        if (!pending) return
+        if (waitingSeq.current !== null && waitingSeq.current >= 0 && messages.some(function (message) {
+          return message.role === 'assistant' && message.seq != null && message.seq > waitingSeq.current
+        })) {
+          waitingSeq.current = null
+          setPending(false)
+        }
+      }, [messages, pending])
+      useEffect(function () {
+        if (!pending) return undefined
+        const timer = setTimeout(function () { waitingSeq.current = null; setPending(false) }, 120000)
+        return function () { clearTimeout(timer) }
+      }, [pending])
+      useEffect(function () {
+        const el = scrollRef.current
+        if (el) el.scrollTop = el.scrollHeight
+      }, [messages.length, pending])
+      async function send(value) {
+        const trimmed = String(value == null ? text : value).trim()
+        if (!trimmed || pending) return
+        setError(null)
+        waitingSeq.current = null
+        lastSent.current = trimmed
+        setPending(true)
+        const result = await props.onSend(trimmed)
+        if (!result) { setPending(false); setError(tx(t, 'contextChat.failed')) }
+        else setText('')
+      }
+      function submit(event) {
+        event.preventDefault()
+        void send(text)
+      }
+      function keydown(event) {
+        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+          event.preventDefault()
+          void send(text)
+        }
+      }
+      return h('section', { className: 'pa-context-chat', 'aria-label': tx(t, 'contextChat.title') },
+        h('div', { className: 'pa-context-chat-head' },
+          h('span', { className: 'pa-context-chat-title' }, h(Icon, { name: 'message', size: 14 }), tx(t, 'contextChat.title')),
+          h('span', { className: 'pa-context-chat-hint' }, tx(t, 'contextChat.hint'))),
+        h('div', { className: 'pa-context-chat-scroll', ref: scrollRef },
+          messages.length ? messages.slice(-8).map(function (message) {
+            return h('div', { key: 'ctx-' + message.seq, className: 'pa-context-msg', 'data-role': message.role },
+              message.role === 'assistant'
+                ? h('div', { className: 'pa-context-msg-bubble pa-md-content' }, h(Markdown, { text: message.text }))
+                : h('div', { className: 'pa-context-msg-bubble' }, message.text))
+          }) : h('p', { className: 'pa-context-empty' }, tx(t, 'contextChat.empty')),
+          pending ? h('div', { className: 'pa-context-pending', role: 'status' }, h('span', { className: 'pa-thinking', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), tx(t, 'contextChat.pending')) : null),
+        starters.length ? h('div', { className: 'pa-context-starters' },
+          starters.map(function (starter) {
+            return h('button', { key: starter, type: 'button', className: 'pa-context-starter', disabled: pending, onClick: function () { void send(tx(t, starter)) } }, tx(t, starter))
+          })) : null,
+        h('form', { className: 'pa-context-compose', onSubmit: submit },
+          h('textarea', {
+            className: 'pa-textarea pa-context-input', value: text, rows: 1, maxLength: 8000,
+            onChange: function (event) { setText(event.target.value) }, onKeyDown: keydown,
+            placeholder: tx(t, 'contextChat.placeholder'), 'aria-label': tx(t, 'contextChat.placeholder'),
+            disabled: pending,
+          }),
+          h('button', { type: 'submit', className: 'pa-btn pa-btn-primary pa-btn-sm pa-context-send', disabled: pending || !text.trim(), title: tx(t, 'assistant.ctrlEnter'), 'aria-label': tx(t, 'assistant.send') },
+            pending ? h(Spinner, { size: 14 }) : h(Icon, { name: 'send', size: 14 }))),
+        error ? h('p', { className: 'pa-field-error', role: 'alert', style: { margin: 0 } }, error) : null)
+    }
+
+    function TaskArtifacts(props) {
+      const t = props.t
+      const artifacts = props.artifacts || []
+      if (!artifacts.length) return null
+      return h('section', { className: 'pa-artifacts' },
+        h('div', { className: 'pa-artifacts-head' },
+          h('div', { className: 'pa-section-label', style: { margin: 0 } }, h(Icon, { name: 'file', size: 14 }), tx(t, 'artifacts.title')),
+          h('span', { className: 'pa-count' }, String(artifacts.length))),
+        h('div', { className: 'pa-artifact-list' },
+          artifacts.map(function (artifact) {
+            return h('button', {
+              key: artifact.key, type: 'button', className: 'pa-artifact',
+              title: artifact.path, onClick: function () { props.onOpenArtifact(artifact) },
+            },
+              h('span', { className: 'pa-artifact-icon' }, h(Icon, { name: 'file', size: 15 })),
+              h('span', { className: 'pa-artifact-copy' },
+                h('span', { className: 'pa-artifact-name' }, artifact.name),
+                h('span', { className: 'pa-artifact-meta' }, tx(t, 'artifacts.round', { round: artifact.round }))),
+              h('span', { className: 'pa-artifact-open' }, h(Icon, { name: 'eye', size: 14 }), tx(t, 'artifacts.open')))
+          })))
+    }
+
+    function formatBytes(value) {
+      const n = Number(value) || 0
+      if (n < 1024) return n + ' B'
+      if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10 * 1024 ? 1 : 0) + ' KB'
+      return (n / (1024 * 1024)).toFixed(1) + ' MB'
+    }
+
+    function ArtifactModal(props) {
+      const t = props.t
+      const artifact = props.artifact
+      const [data, setData] = useState(null)
+      const [loading, setLoading] = useState(true)
+      const [error, setError] = useState(null)
+      const [mode, setMode] = useState('preview')
+      const [draft, setDraft] = useState('')
+      const [savedNote, setSavedNote] = useState(null)
+      const [saving, setSaving] = useState(false)
+      const [sheetIndex, setSheetIndex] = useState(0)
+      const [askText, setAskText] = useState('')
+      const [asking, setAsking] = useState(false)
+      const [nonce, setNonce] = useState(0)
+
+      async function artifactAction(payload) {
+        try {
+          const response = await fetch(ACTION_ROUTE, {
+            method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify(payload),
+          })
+          let body = null
+          try { body = await response.json() } catch (_) {}
+          if (!response.ok || !body || body.ok !== true) {
+            setError(errorText(t, body || { message: tx(t, 'artifacts.failed') }))
+            return null
+          }
+          return body
+        } catch (err) {
+          setError(String(err && err.message ? err.message : err))
+          return null
+        }
+      }
+
+      useEffect(function () {
+        let alive = true
+        setLoading(true)
+        setError(null)
+        setData(null)
+        setMode('preview')
+        setSavedNote(null)
+        setSheetIndex(0)
+        artifactAction({ action: 'artifact_preview', taskId: artifact.taskId, runId: artifact.runId, index: artifact.index }).then(function (body) {
+          if (!alive) return
+          if (body && body.artifact) {
+            setData(body.artifact)
+            setDraft(body.artifact.text || '')
+          } else if (alive) {
+            setError(function (prev) { return prev || tx(t, 'artifacts.loadFailed') })
+          }
+          if (alive) setLoading(false)
+        })
+        return function () { alive = false }
+      }, [artifact.taskId, artifact.runId, artifact.index, nonce])
+
+      async function save() {
+        if (!data || !data.editable || saving) return
+        setSaving(true)
+        setSavedNote(null)
+        setError(null)
+        const body = await artifactAction({
+          action: 'artifact_save', taskId: artifact.taskId, runId: artifact.runId, index: artifact.index,
+          content: draft, expectedMtimeMs: data.mtimeMs, expectedSize: data.size,
+        })
+        setSaving(false)
+        if (!body) return
+        setData(function (prev) { return Object.assign({}, prev, { size: body.size, mtimeMs: body.mtimeMs, text: draft }) })
+        setSavedNote(tx(t, 'artifacts.saved'))
+        if (props.onSaved) props.onSaved()
+      }
+
+      async function askModify(event) {
+        event.preventDefault()
+        const text = askText.trim()
+        if (!text || asking) return
+        setAsking(true)
+        setError(null)
+        const ok = await props.onAskModify(data || artifact, text)
+        setAsking(false)
+        if (ok) props.onClose()
+      }
+
+      let body = null
+      if (loading) {
+        body = h('div', { className: 'pa-artifact-state', role: 'status' }, h(Spinner, { size: 17 }), tx(t, 'artifacts.loading'))
+      } else if (!data) {
+        body = h('div', { className: 'pa-artifact-state', role: 'alert' },
+          h(Icon, { name: 'info', size: 22 }),
+          h('p', null, error || tx(t, 'artifacts.loadFailed')),
+          h('button', { type: 'button', className: 'pa-btn pa-btn-sm', onClick: function () { setNonce(function (n) { return n + 1 }) } }, h(Icon, { name: 'refresh', size: 13 }), tx(t, 'artifacts.reload')))
+      } else {
+        let preview = null
+        const kind = data.kind
+        if (data.preview === 'text') {
+          if (mode === 'edit' && data.editable) {
+            preview = h('textarea', {
+              className: 'pa-textarea pa-artifact-editor', value: draft, rows: 16,
+              onChange: function (event) { setDraft(event.target.value); setSavedNote(null); setError(null) }, 'aria-label': tx(t, 'artifacts.editAria'),
+              spellCheck: false,
+            })
+          } else if (kind === 'markdown') {
+            preview = h('div', { className: 'pa-artifact-markdown' }, h(Markdown, { text: data.text || '' }))
+          } else {
+            preview = h('pre', { className: 'pa-artifact-pre' }, data.text || '')
+          }
+        } else if (data.preview === 'xlsx') {
+          const sheets = data.sheets || []
+          const activeSheet = sheets[Math.min(sheetIndex, Math.max(0, sheets.length - 1))] || { rows: [], name: '', totalRows: 0, totalCols: 0 }
+          preview = h('div', { className: 'pa-artifact-xlsx' },
+            sheets.length > 1 ? h('div', { className: 'pa-artifact-sheet-tabs', role: 'tablist', 'aria-label': tx(t, 'artifacts.sheets') },
+              sheets.map(function (sheet, index) {
+                return h('button', { key: sheet.name + index, type: 'button', role: 'tab', 'aria-selected': index === sheetIndex ? 'true' : 'false', className: 'pa-artifact-sheet-tab', onClick: function () { setSheetIndex(index) } }, sheet.name)
+              })) : sheets[0] ? h('div', { className: 'pa-artifact-sheet-name' }, sheets[0].name) : null,
+            h('div', { className: 'pa-artifact-table-wrap' },
+              activeSheet.rows.length ? h('table', { className: 'pa-artifact-table' },
+                h('tbody', null, activeSheet.rows.map(function (row, rIndex) {
+                  return h('tr', { key: 'r-' + rIndex }, row.map(function (cell, cIndex) {
+                    return h('td', { key: 'c-' + cIndex, title: cell }, cell)
+                  }))
+                }))) : h('p', { className: 'pa-artifact-note' }, tx(t, 'artifacts.sheetEmpty'))),
+            h('p', { className: 'pa-artifact-note' }, tx(t, 'artifacts.xlsxHint', { rows: XLSX_PREVIEW_ROWS, cols: XLSX_PREVIEW_COLS })))
+        } else if (data.preview === 'image') {
+          preview = h('div', { className: 'pa-artifact-image-wrap' }, h('img', { className: 'pa-artifact-image', src: data.dataUrl, alt: data.name || tx(t, 'artifacts.previewAlt') }))
+        } else if (data.preview === 'too-large') {
+          preview = h('div', { className: 'pa-artifact-state' }, h(Icon, { name: 'info', size: 22 }), h('p', null, tx(t, 'artifacts.tooLarge')))
+        } else if (data.preview === 'error') {
+          preview = h('div', { className: 'pa-artifact-state' }, h(Icon, { name: 'info', size: 22 }), h('p', null, tx(t, 'artifacts.previewError', { detail: data.previewError || '—' })))
+        } else {
+          preview = h('div', { className: 'pa-artifact-state' }, h(Icon, { name: 'info', size: 22 }), h('p', null, tx(t, 'artifacts.notPreviewable')))
+        }
+        body = h(Fragment, null,
+          h('div', { className: 'pa-artifact-meta' },
+            h('span', { className: 'pa-artifact-meta-item' }, h(Icon, { name: 'file', size: 13 }), formatBytes(data.size)),
+            data.addedAt ? h('span', { className: 'pa-artifact-meta-item' }, h(Icon, { name: 'clock', size: 13 }), formatDateTime(data.addedAt)) : null,
+            h('span', { className: 'pa-artifact-meta-path pa-mono', title: data.path }, data.path || '')),
+          h('div', { className: 'pa-artifact-viewbar' },
+            h('div', { className: 'pa-artifact-mode', role: 'group', 'aria-label': tx(t, 'artifacts.viewMode') },
+              h('button', { type: 'button', className: 'pa-brief-seg-btn', 'aria-pressed': mode === 'preview' ? 'true' : 'false', onClick: function () { setMode('preview') } }, tx(t, 'artifacts.preview')),
+              data.editable ? h('button', { type: 'button', className: 'pa-brief-seg-btn', 'aria-pressed': mode === 'edit' ? 'true' : 'false', onClick: function () { setMode('edit') } }, tx(t, 'artifacts.edit')) : null),
+            mode === 'edit' && data.editable ? h('div', { className: 'pa-artifact-save-row' },
+              savedNote ? h('span', { className: 'pa-artifact-saved', role: 'status' }, h(Icon, { name: 'check', size: 13 }), savedNote) : null,
+              h('button', { type: 'button', className: 'pa-btn pa-btn-primary pa-btn-sm', disabled: saving || draft === data.text, onClick: function () { void save() } }, saving ? h(Spinner, { size: 13 }) : h(Icon, { name: 'check', size: 13 }), saving ? tx(t, 'common.saving') : tx(t, 'artifacts.save'))) : null),
+          data.truncated ? h('p', { className: 'pa-artifact-note' }, tx(t, 'artifacts.truncated')) : null,
+          h('div', { className: 'pa-artifact-preview-body' }, preview),
+          error ? h('div', { className: 'pa-artifact-error', role: 'alert' },
+            h('span', null, error),
+            h('button', { type: 'button', className: 'pa-btn pa-btn-sm', onClick: function () { setNonce(function (n) { return n + 1 }) } }, h(Icon, { name: 'refresh', size: 13 }), tx(t, 'artifacts.reload'))) : null,
+          data.editable && mode === 'preview' ? h('p', { className: 'pa-artifact-note' }, tx(t, 'artifacts.editableHint')) : null,
+          mode !== 'edit' || !data.editable ? h('p', { className: 'pa-artifact-note' }, tx(t, 'artifacts.assistantEditHint')) : null,
+          h('form', { className: 'pa-artifact-ask', onSubmit: askModify },
+            h('label', { className: 'pa-artifact-ask-label' }, h(Icon, { name: 'spark', size: 14 }), tx(t, 'artifacts.askTitle')),
+            h('div', { className: 'pa-artifact-ask-row' },
+              h('input', {
+                className: 'pa-input pa-artifact-ask-input', value: askText, maxLength: 2000,
+                onChange: function (event) { setAskText(event.target.value) },
+                placeholder: tx(t, 'artifacts.askPlaceholder'), 'aria-label': tx(t, 'artifacts.askTitle'),
+                disabled: asking,
+              }),
+              h('button', { type: 'submit', className: 'pa-btn pa-btn-soft pa-btn-sm', disabled: asking || !askText.trim() }, asking ? h(Spinner, { size: 13 }) : h(Icon, { name: 'message', size: 13 }), tx(t, 'artifacts.askButton'))),
+            h('p', { className: 'pa-artifact-note' }, tx(t, 'artifacts.askHint')))
+        )
+      }
+      return h('div', { className: 'pa-artifact-modal' }, body)
+    }
+
     function TaskCard(props) {
       const task = props.task
       const t = props.t
@@ -1925,6 +2623,9 @@ window.__ModuleLoader__.load({
         else autoHint = tx(t, 'tasks.auto.' + auto.state)
       }
       const pct = Math.max(0, Math.min(100, Math.round(auto.roundsUsed / Math.max(1, auto.maxRounds) * 100)))
+      const taskContext = { kind: 'task', id: task.id, label: task.title }
+      const taskMessages = threadMessages(props.messages, taskContext)
+      const artifacts = props.artifacts || []
       async function act(payload) { return props.runAction(payload) }
       function onDelete() {
         if (window.confirm(tx(t, 'tasks.deleteConfirm', { title: task.title }))) void act({ action: 'delete_task', taskId: task.id })
@@ -1988,6 +2689,7 @@ window.__ModuleLoader__.load({
               h('div', { className: 'pa-detail-label' }, tx(t, 'tasks.detail.tags')),
               h('div', { className: 'pa-tag-row' }, task.tags.map(function (tag) { return h('span', { key: tag, className: 'pa-tag' }, tag) }))) : null
           ),
+          h(TaskArtifacts, { t: t, artifacts: artifacts, onOpenArtifact: props.onOpenArtifact }),
           h('div', { className: 'pa-autonomy-box' },
             h('div', { className: 'pa-autonomy-head' },
               h('span', { className: 'pa-autonomy-title' }, h(Icon, { name: 'spark', size: 14 }), tx(t, 'tasks.auto.title')),
@@ -2001,9 +2703,13 @@ window.__ModuleLoader__.load({
             auto.enabled && auto.lastResult ? h('p', { className: 'pa-autonomy-desc' }, h('span', { className: 'pa-muted' }, tx(t, 'tasks.lastProgress') + '：'), auto.lastResult) : null,
             autoActions.length ? h('div', { className: 'pa-autonomy-actions' }, autoActions) : null
           ),
+          h(ContextChat, {
+            t: t, context: taskContext, messages: taskMessages,
+            starters: ['contextChat.task1', 'contextChat.task2', 'contextChat.task3'],
+            onSend: function (text) { return props.runAction({ action: 'ask_assistant', text: text, context: taskContext }) },
+          }),
           h('div', { className: 'pa-task-footer' },
             h('div', { className: 'pa-task-footer-group' },
-              h('button', { type: 'button', className: 'pa-btn pa-btn-quiet pa-btn-sm', disabled: busy, onClick: function () { props.onAsk(task) } }, h(Icon, { name: 'message', size: 14 }), tx(t, 'tasks.action.ask')),
               h('button', { type: 'button', className: 'pa-btn pa-btn-quiet pa-btn-sm', disabled: busy, onClick: function () { props.onEdit(task) } }, h(Icon, { name: 'edit', size: 13 }), tx(t, 'tasks.action.edit')),
               h('button', { type: 'button', className: 'pa-btn pa-btn-quiet pa-btn-sm', disabled: busy, onClick: onDelete }, h(Icon, { name: 'trash', size: 13 }), tx(t, 'tasks.action.delete'))
             ),
@@ -2205,6 +2911,8 @@ window.__ModuleLoader__.load({
               key: task.id, task: task, t: t, busy: props.busy, runAction: props.runAction,
               expanded: props.selectedTaskId === task.id, onToggle: function () { props.onToggleTask(task.id) },
               onEdit: props.onEdit, onAsk: props.onAsk, defaultMaxRounds: state.settings ? state.settings.defaultMaxRounds : 5,
+              messages: props.messages || [], artifacts: (state.taskArtifacts && state.taskArtifacts[task.id]) || [],
+              onOpenArtifact: props.onOpenArtifact,
             })
           })
         ) : h('div', { className: 'pa-empty compact' },
@@ -2228,6 +2936,9 @@ window.__ModuleLoader__.load({
       const notice = props.notice
       const task = props.task
       const readOnly = props.readOnly === true
+      const [chatOpen, setChatOpen] = useState(false)
+      const noticeContext = { kind: 'notice', id: notice.id, label: notice.title }
+      const noticeMessages = threadMessages(props.messages, noticeContext)
       return h('article', { className: 'pa-notice', 'data-status': notice.status, 'data-kind': notice.kind },
         h('span', { className: 'pa-notice-glyph', 'data-kind': notice.kind }, h(Icon, { name: noticeGlyph(notice.kind), size: 17 })),
         h('div', { className: 'pa-notice-body' },
@@ -2245,7 +2956,17 @@ window.__ModuleLoader__.load({
             h('button', { type: 'button', className: 'pa-btn pa-btn-soft pa-btn-sm', disabled: props.busy, onClick: function () { void props.runAction({ action: 'ack_notice', noticeId: notice.id }) } }, h(Icon, { name: 'check', size: 13 }), tx(t, 'notices.ack')),
             h('button', { type: 'button', className: 'pa-btn pa-btn-sm', disabled: props.busy, onClick: function () { void props.runAction({ action: 'snooze_notice', noticeId: notice.id, minutes: 60 }) } }, h(Icon, { name: 'clock', size: 13 }), tx(t, 'notices.snooze'))) : null,
           !readOnly && notice.status === 'scheduled' ? h('div', { className: 'pa-notice-actions' },
-            h('button', { type: 'button', className: 'pa-btn pa-btn-quiet pa-btn-sm', disabled: props.busy, onClick: function () { void props.runAction({ action: 'ack_notice', noticeId: notice.id }) } }, h(Icon, { name: 'x', size: 13 }), tx(t, 'notices.cancelSchedule'))) : null
+            h('button', { type: 'button', className: 'pa-btn pa-btn-quiet pa-btn-sm', disabled: props.busy, onClick: function () { void props.runAction({ action: 'ack_notice', noticeId: notice.id }) } }, h(Icon, { name: 'x', size: 13 }), tx(t, 'notices.cancelSchedule'))) : null,
+          h('div', { className: 'pa-notice-actions' },
+            h('button', {
+              type: 'button', className: 'pa-btn pa-btn-quiet pa-btn-sm', 'aria-expanded': chatOpen ? 'true' : 'false',
+              onClick: function () { setChatOpen(function (open) { return !open }) },
+            }, h(Icon, { name: 'message', size: 14 }), tx(t, chatOpen ? 'contextChat.hide' : 'contextChat.open'))),
+          chatOpen ? h(ContextChat, {
+            t: t, context: noticeContext, messages: noticeMessages,
+            starters: ['contextChat.notice1', 'contextChat.notice2', 'contextChat.notice3'],
+            onSend: function (text) { return props.runAction({ action: 'ask_assistant', text: text, context: noticeContext }) },
+          }) : null
         )
       )
     }
@@ -2276,7 +2997,7 @@ window.__ModuleLoader__.load({
               h('button', { type: 'button', className: 'pa-btn pa-btn-primary', onClick: props.onNewNotice }, h(Icon, { name: 'plus', size: 16 }), tx(t, 'notices.new')))))
       }
       const card = function (notice, readOnly) {
-        return h(NoticeCard, { key: notice.id, notice: notice, task: notice.taskId ? tasks[notice.taskId] || null : null, t: t, busy: props.busy, runAction: props.runAction, onOpenTask: props.onOpenTask, readOnly: readOnly })
+        return h(NoticeCard, { key: notice.id, notice: notice, task: notice.taskId ? tasks[notice.taskId] || null : null, t: t, busy: props.busy, runAction: props.runAction, onOpenTask: props.onOpenTask, readOnly: readOnly, messages: props.messages || [] })
       }
       return h('section', { className: 'pa-panel' }, head,
         unread.length ? h(Fragment, null,
@@ -2623,7 +3344,9 @@ window.__ModuleLoader__.load({
                 message.role === 'assistant'
                   ? h('span', { className: 'pa-msg-avatar' }, h(BrandGlyph, { size: 28, label: '' }))
                   : h('span', { className: 'pa-msg-avatar' }, tx(t, 'assistant.you')),
-                h('div', { className: 'pa-msg-bubble' }, message.text))
+                h('div', { className: 'pa-msg-bubble' + (message.role === 'assistant' ? ' pa-md-content' : '') },
+                  message.context ? h('span', { className: 'pa-msg-context' }, messageContextLabel(t, message.context)) : null,
+                  message.role === 'assistant' ? h(Markdown, { text: message.text }) : message.text))
             }),
             props.chatPending ? h('div', { className: 'pa-msg', 'data-role': 'assistant' },
               h('span', { className: 'pa-msg-avatar' }, h(BrandGlyph, { size: 28, label: '' })),
@@ -2645,7 +3368,9 @@ window.__ModuleLoader__.load({
               }),
               h('button', { type: 'submit', className: 'pa-btn pa-btn-primary pa-send-btn', disabled: offline || props.busy || !text.trim(), 'aria-label': tx(t, 'assistant.send'), title: tx(t, 'assistant.ctrlEnter') },
                 h(Icon, { name: 'send', size: 17 }))),
-            h('div', { className: 'pa-chat-foot' }, tx(t, 'assistant.note'))
+            h('div', { className: 'pa-chat-foot' },
+              h('div', null, tx(t, 'assistant.note')),
+              h('div', { className: 'pa-chat-format' }, h(Markdown, { text: tx(t, 'assistant.formatLegend') })))
           )
         )
       )
@@ -2663,6 +3388,7 @@ window.__ModuleLoader__.load({
       const [selectedTaskId, setSelectedTaskId] = useState(null)
       const [revealSignal, setRevealSignal] = useState(0)
       const [taskEditor, setTaskEditor] = useState(null)
+      const [artifactModal, setArtifactModal] = useState(null)
       const [noticeModal, setNoticeModal] = useState(false)
       const [settingsOpen, setSettingsOpen] = useState(false)
       const [chatContext, setChatContext] = useState(null)
@@ -2739,7 +3465,9 @@ window.__ModuleLoader__.load({
           await load(true)
           return body
         } catch (error) {
-          setBanner({ tone: 'error', text: errorText(t, error.payload || { message: error.message }) })
+          const payload = error.payload || {}
+          const text = payload.code === 'UNKNOWN_ACTION' ? tx(t, 'host.outdatedAction') : errorText(t, payload.message ? payload : { message: error.message })
+          setBanner({ tone: 'error', text: text })
           return null
         } finally {
           setActionBusy(null)
@@ -2757,7 +3485,7 @@ window.__ModuleLoader__.load({
         setSelectedTaskId(function (prev) { return prev === id ? null : id })
       }
       function askTask(task) {
-        setChatContext({ taskId: task.id, title: task.title, label: task.title })
+        setChatContext({ kind: 'task', id: task.id, taskId: task.id, title: task.title, label: task.title })
         setChatFocusSignal(function (n) { return n + 1 })
         setTab('assistant')
       }
@@ -2768,22 +3496,42 @@ window.__ModuleLoader__.load({
       }
       const mascotRunning = Boolean(state && state.mascot && state.mascot.running)
       const mascotTheme = (state && state.mascot && state.mascot.theme) || (state && state.settings && state.settings.mascotTheme) || 'sprout'
+      const hostOutdated = Boolean(state && (!state.health || state.health.hostVersion !== VERSION))
       async function toggleMascot() {
+        if (hostOutdated) {
+          setBanner({ tone: 'error', text: tx(t, 'host.restartRequired') })
+          return
+        }
         await runAction({
           action: mascotRunning ? 'mascot_stop' : 'mascot_start',
           theme: mascotTheme, lang: clientLang(t),
         })
       }
-      async function sendMessage(text) {
+      async function sendMessageWithContext(text, context) {
         const messages = (state && state.messages) || []
         const last = messages[messages.length - 1]
         pendingSeenSeq.current = last ? last.seq : null
         const result = await runAction({
           action: 'ask_assistant', text: text,
-          context: chatContext ? { taskId: chatContext.taskId, label: chatContext.title } : null,
+          context: context || null,
         })
         if (result) { setChatPending(true); return true }
         return false
+      }
+      async function sendMessage(text) {
+        return sendMessageWithContext(text, chatContext)
+      }
+      async function askArtifact(artifact, instruction) {
+        const task = (state && state.tasks || []).find(function (item) { return item.id === artifact.taskId })
+        const taskTitle = task ? task.title : artifact.taskId
+        const context = { kind: 'task', id: artifact.taskId, taskId: artifact.taskId, label: taskTitle, title: taskTitle }
+        setChatContext(context)
+        setChatFocusSignal(function (n) { return n + 1 })
+        setArtifactModal(null)
+        setTab('assistant')
+        return sendMessageWithContext(
+          '请修改这份产物（' + (artifact.path || artifact.name) + '）：\n' + instruction,
+          context)
       }
 
       if (loading && !state) {
@@ -2828,10 +3576,12 @@ window.__ModuleLoader__.load({
         selectedTaskId: selectedTaskId, revealSignal: revealSignal,
         onToggleTask: toggleTask, onEdit: function (task) { setTaskEditor({ task: task }) },
         onAsk: askTask, onNewTask: openNewTask,
+        messages: state.messages || [], onOpenArtifact: setArtifactModal,
       })
       else if (tab === 'notices') content = h(NoticesTab, {
         t: t, state: state, busy: busy, runAction: runAction,
         onOpenTask: openTask, onNewNotice: function () { setNoticeModal(true) },
+        messages: state.messages || [],
       })
       else if (tab === 'decisions') content = h(DecisionsTab, {
         t: t, state: state, busy: busy, runAction: runAction, onOpenTask: openTask,
@@ -2879,6 +3629,9 @@ window.__ModuleLoader__.load({
                 )),
               loadError ? h(ErrorBanner, { t: t, error: loadError, onClose: function () { setLoadError(null) } }) : null,
               banner ? h(ErrorBanner, { t: t, tone: banner.tone, error: banner.text, onClose: function () { setBanner(null) } }) : null,
+              hostOutdated ? h('div', { className: 'pa-banner pa-restart-banner', 'data-tone': 'warn', role: 'status' },
+                h(Icon, { name: 'refresh', size: 16 }),
+                h('div', { className: 'pa-banner-text' }, tx(t, 'host.restartRequired'))) : null,
               h('nav', { className: 'pa-tabs', role: 'tablist', 'aria-label': tx(t, 'tab.label') },
                 tabs.map(function (item) {
                   const selected = tab === item.id
@@ -2900,6 +3653,14 @@ window.__ModuleLoader__.load({
           }, h(TaskForm, {
             t: t, task: taskEditor.task, busy: busy, runAction: runAction,
             onClose: function () { setTaskEditor(null) },
+          })) : null,
+          artifactModal ? h(Modal, {
+            t: t, wide: true, title: tx(t, 'artifacts.modalTitle'),
+            subtitle: artifactModal.name + ' · ' + tx(t, 'artifacts.round', { round: artifactModal.round }),
+            onClose: function () { setArtifactModal(null) },
+          }, h(ArtifactModal, {
+            t: t, artifact: artifactModal, onClose: function () { setArtifactModal(null) },
+            onAskModify: askArtifact, onSaved: function () { void load(true) },
           })) : null,
           noticeModal ? h(Modal, {
             t: t, title: tx(t, 'notices.form.title'), subtitle: tx(t, 'notices.form.sub'),
@@ -2945,6 +3706,12 @@ window.__ModuleLoader__.load({
       })
     }
 
-    return { inject: ['slots', 'locale'], apply: apply }
+    return {
+      inject: ['slots', 'locale'], apply: apply,
+      __testExports: {
+        parseMarkdown: parseMarkdown, parseInlineMarkdown: parseInlineMarkdown,
+        renderMarkdownBlocks: renderMarkdownBlocks,
+      },
+    }
   },
 })
