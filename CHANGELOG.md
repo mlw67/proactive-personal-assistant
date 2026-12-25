@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.3 — 2026-12-25
+
+- 端到端验证版本：从 GitHub 非固定源安装 v1.3.0，在 DSH Plugins 详情页点「更新到 v1.3.1」后成功迁移到固定提交并重载；随后用 DSH 原生 `pluginManager.updateBundle` 从 v1.3.1 连续更新到 v1.3.2、v1.3.3。
+- v1.3.2 的修复（更新完成后旧 Host 不再访问已关闭的 storage domain）在由 v1.3.2 发起的 v1.3.2→v1.3.3 更新中验证：日志无 `domain 'personal_agent' is closed` 报错，页面刷新后显示新版本与版本一致的 Host。
+- 这是首个发布到 GitHub Releases 的 v1.3 系列版本；v1.3.0–v1.3.2 仅作为验证标签保留。**从 v1.0.4 或更早版本升级需要先手动安装一次 v1.3.3；之后可直接在详情页更新。**
+
 ## 1.3.2 — 2026-12-25
 
 - 修复实时自更新完成后的旧实例收尾：`plugin_update_apply` 成功后不再在已释放的 storage domain 上调用 `publishMascot()`，避免日志出现 `DomainError: domain 'personal_agent' is closed`；新版本已加载并报告当前版本。
