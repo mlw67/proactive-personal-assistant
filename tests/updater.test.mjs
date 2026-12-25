@@ -75,7 +75,7 @@ test('only the public GitHub repository source forms are recognised for migratio
   assert.equal(isOurGitSource('https://github.com/mlw67/proactive-personal-assistant'), true)
   assert.equal(isOurGitSource('link:../proactive-personal-assistant'), false)
   assert.equal(isOurGitSource('github:someone/other#main'), false)
-  assert.equal(pinnedGitSpec(latest('1.4.0', NEW)), `github:${UPDATE_REPO}#${NEW}`)
+  assert.equal(pinnedGitSpec(latest('1.4.0', NEW)), `git+https://github.com/${UPDATE_REPO}.git#${NEW}`)
 })
 
 test('update check reports current, available, local-only and manager-missing states', async () => {
@@ -121,7 +121,7 @@ test('apply uses DSH pluginManager.updateBundle for git and registry-installed b
   assert.equal(updated.to, '1.4.0')
   assert.equal(updated.restartRequired, false)
   const call = manager.calls.find((row) => row[0] === 'updateBundle')
-  assert.deepEqual(call, ['updateBundle', UPDATE_PACKAGE, '1.4.0', { spec: `github:${UPDATE_REPO}#${NEW}` }])
+  assert.deepEqual(call, ['updateBundle', UPDATE_PACKAGE, '1.4.0', { spec: `git+https://github.com/${UPDATE_REPO}.git#${NEW}` }])
   assert.equal(manager.calls.some((row) => row[0] === 'removeBundle' || row[0] === 'installBundle'), false)
 
   const registryBundle = { ...gitBundle, update: 'registry', source: `@deepseek-ai/dsh-feishu@1.3.0` }
@@ -145,7 +145,7 @@ test('unpinned GitHub shorthand migrates through removeBundle + pinned installBu
   const mutations = manager.calls.filter((row) => row[0] === 'removeBundle' || row[0] === 'installBundle')
   assert.deepEqual(mutations.map((row) => row[0]), ['removeBundle', 'installBundle'])
   assert.equal(mutations[0][1], UPDATE_PACKAGE)
-  assert.equal(mutations[1][1], `github:${UPDATE_REPO}#${NEW}`)
+  assert.equal(mutations[1][1], `git+https://github.com/${UPDATE_REPO}.git#${NEW}`)
   assert.deepEqual(mutations[1][2], { expected: { name: UPDATE_PACKAGE, version: '1.4.0' }, enabled: true })
 
   const failManager = managerWith(unpinned, {

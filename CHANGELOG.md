@@ -1,15 +1,18 @@
 # Changelog
 
+## 1.3.4 — 2026-12-25
+
+- 修复 Git 原生更新在**新提交尚未被 pnpm 缓存**时可能失败的问题：`pinnedGitSpec()` 不再生成 `github:owner/repo#<sha>`，改用显式 HTTPS `git+https://github.com/mlw67/proactive-personal-assistant.git#<sha>`，避免 pnpm 退回 `git@github.com` SSH 并在没有 SSH key 的机器上失败。
+- 验证发现（v1.3.3）：v1.3.2→v1.3.3 的原生 `updateBundle` 尝试因 `git@github.com: Permission denied (publickey)` 停在 `install`，DSH 正确回滚并恢复 v1.3.2；问题只在拉取新提交时暴露。现在更新源固定使用 HTTPS。
+- v1.3.4 是首个公开 Release；v1.3.0–v1.3.3 只作为验证标签保留，不发布二进制。
+
 ## 1.3.3 — 2026-12-25
 
-- 端到端验证版本：从 GitHub 非固定源安装 v1.3.0，在 DSH Plugins 详情页点「更新到 v1.3.1」后成功迁移到固定提交并重载；随后用 DSH 原生 `pluginManager.updateBundle` 从 v1.3.1 连续更新到 v1.3.2、v1.3.3。
-- v1.3.2 的修复（更新完成后旧 Host 不再访问已关闭的 storage domain）在由 v1.3.2 发起的 v1.3.2→v1.3.3 更新中验证：日志无 `domain 'personal_agent' is closed` 报错，页面刷新后显示新版本与版本一致的 Host。
-- 这是首个发布到 GitHub Releases 的 v1.3 系列版本；v1.3.0–v1.3.2 仅作为验证标签保留。**从 v1.0.4 或更早版本升级需要先手动安装一次 v1.3.3；之后可直接在详情页更新。**
+- 验证构建（未发布）：尝试用 DSH 原生 `updateBundle` 从 v1.3.2 升级到 v1.3.3。更新在 Git 拉取新提交时因 pnpm 退回 SSH 失败，插件管理器按预期自动回滚到 v1.3.2，旧版仍可用；根因与修复见 1.3.4。
 
 ## 1.3.2 — 2026-12-25
 
-- 修复实时自更新完成后的旧实例收尾：`plugin_update_apply` 成功后不再在已释放的 storage domain 上调用 `publishMascot()`，避免日志出现 `DomainError: domain 'personal_agent' is closed`；新版本已加载并报告当前版本。
-- 验证 v1.3.1（固定 Git 安装）再次通过原生 `pluginManager.updateBundle` 升级到 v1.3.2；与 v1.3.0 非固定安装的迁移路径一起完成端到端检查。
+- 验证构建（未发布）：修复实时自更新完成后的旧实例收尾——`plugin_update_apply` 成功后不再在已释放的 storage domain 上调用 `publishMascot()`。v1.3.1（固定 Git 安装）经原生 `pluginManager.updateBundle` 升级到 v1.3.2 成功并刷新版本；该修复在由 v1.3.2 发起的后续更新中生效。
 
 ## 1.3.1 — 2026-12-25
 
