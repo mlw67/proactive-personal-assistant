@@ -1,10 +1,15 @@
 # Changelog
 
+## 1.3.5 — 2026-12-25
+
+- 首个公开发布的 v1.3 系列版本。验证：从固定 HTTPS 提交安装的 v1.3.4，在 DSH Plugins 详情页点「检查更新」→「更新到 v1.3.5」→ 确认后，经 DSH 原生 `pluginManager.updateBundle` 用显式 HTTPS 的固定提交 spec 成功更新，pnpm 从 GitHub 拉取新提交不再走 SSH；无需 SSH key。页面重载为 v1.3.5，日志没有旧实例关闭 storage domain 的报错。
+- 说明：v1.3.0–v1.3.4 仅作为验证标签保留，不发布 Release。最终可用版本请安装/更新到 **v1.3.5**。
+
 ## 1.3.4 — 2026-12-25
 
 - 修复 Git 原生更新在**新提交尚未被 pnpm 缓存**时可能失败的问题：`pinnedGitSpec()` 不再生成 `github:owner/repo#<sha>`，改用显式 HTTPS `git+https://github.com/mlw67/proactive-personal-assistant.git#<sha>`，避免 pnpm 退回 `git@github.com` SSH 并在没有 SSH key 的机器上失败。
 - 验证发现（v1.3.3）：v1.3.2→v1.3.3 的原生 `updateBundle` 尝试因 `git@github.com: Permission denied (publickey)` 停在 `install`，DSH 正确回滚并恢复 v1.3.2；问题只在拉取新提交时暴露。现在更新源固定使用 HTTPS。
-- v1.3.4 是首个公开 Release；v1.3.0–v1.3.3 只作为验证标签保留，不发布二进制。
+- v1.3.0–v1.3.4 仅作为验证标签保留；v1.3.5 是首个公开 Release。
 
 ## 1.3.3 — 2026-12-25
 

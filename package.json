@@ -1,6 +1,6 @@
 {
   "name": "dsh-proactive-personal-assistant",
-  "version": "1.3.4",
+  "version": "1.3.5",
   "description": "主动式Personal agent 助理 — a local-first, proactive personal agent framework for DeepSeek Harness with reminders, tips, decision inbox, bounded autonomy and a desktop mascot.",
   "license": "MPL-2.0",
   "type": "module",
