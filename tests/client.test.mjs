@@ -47,7 +47,7 @@ test('browser entry registers as the package id and contributes sidebar and main
     assert.deepEqual(Object.keys(dictionaries).sort(), ['en', 'zh'])
     assert.equal(dictionaries.zh['brand.title'], '主动式Personal agent 助理')
     assert.equal(dictionaries.en['brand.title'], 'Proactive personal agent assistant')
-    assert.deepEqual(slotInjections.map((row) => row.name), ['sidebar.panellist', 'main'])
+    assert.deepEqual(slotInjections.map((row) => row.name), ['sidebar.panellist', 'main', 'plugins.detail.actions'])
 
     // A slot factory itself must only register on the collapsing declaration.
     const sidebarSlot = slotInjections[0].factory()
@@ -55,7 +55,11 @@ test('browser entry registers as the package id and contributes sidebar and main
     assert.equal(sidebarSlot.options.id, 'personal-agent')
     assert.equal(sidebarSlot.options.label(), 'panel.label')
     assert.equal(slotInjections[1].factory().options.key, 'personal-agent')
-    assert.equal(registered.length, 2)
+    const updateSlot = slotInjections[2].factory()
+    assert.equal(updateSlot.options.name, 'plugins.detail.actions')
+    assert.equal(updateSlot.options.id, 'personal-agent-update')
+    assert.equal(typeof updateSlot.component, 'function')
+    assert.equal(registered.length, 3)
 
     // Every static copy key referenced by the UI must exist in both languages.
     const source = await readFile(new URL('../client.js', import.meta.url), 'utf8')

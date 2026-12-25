@@ -21,7 +21,8 @@ Compatible with **DSH Desktop 0.3.0-rc.4**. The framework ships with an **empty 
 - **A real workbench** — the sidebar **Personal Agent** panel has Overview, Briefs, Tasks, Notices, Decisions, Assistant and Settings views. It follows DSH light/dark theme tokens and reflows on narrow windows. All static labels are localised in Chinese and English.
 - **One dedicated assistant session** — `Personal Agent · 主动助理` has seven compact `pa_*` tools and a scoped guide. No plugin prompt or tool is injected into any other session.
 - **Desktop mascots, controlled from the plugin** — start or stop the mascot right from the Personal Agent header. Choose the original **Little Sprout**, the **Datawhale whale** or the original **Lituan** in Settings; switching while running restarts it with the new character. Each has four animated states, a pending-count bubble, drag and position memory, click-to-focus DSH, a right-click menu and an optional Windows startup shortcut. It reads one local state projection; it never calls a model.
-- **Local and quiet** — everything is stored in DSH's local `storage-domain` (`personal_agent`). There is no telemetry, external network request, CDN dependency, third-party sprite or background daemon.
+- **Local and quiet** — everything is stored in DSH's local `storage-domain` (`personal_agent`). There is no telemetry or CDN dependency. GitHub is contacted only for updates: opening this plugin's detail page in Plugins (or clicking **Check for updates**) runs a read-only `git ls-remote` to read release tags, and confirming an update downloads the new version through DSH Plugin Manager. No task data is sent and no token is needed for the check.
+- **Direct updates inside DSH Plugins** — the Personal Agent bundle detail page has **Check for updates** / **Update to vX.Y.Z** with a confirmation dialog. DSH's own plugin manager handles removal, installation, reload and rollback. Git installs pinned to a commit and registry installs use its native update path; older unpinned `github:owner/repo` installs are migrated once to a pinned release automatically. Linked local checkouts are clearly marked as not self-updating.
 
 ![Little Sprout states](docs/mascot-preview.png)
 
@@ -57,9 +58,15 @@ To uninstall, disable or remove the plugin in Plugins; stop the mascot with `mas
 
 ### Upgrading an existing install
 
-1. Open **Plugins** and find `dsh-proactive-personal-assistant`. If an **Update** button is offered, use it. For third-party plugins without an update button, follow the dialog's guidance: **remove the old version, then click “Add plugin” and paste the GitHub URL again**. Removing the plugin does not delete the local `personal_agent` ledger.
-2. After installing, **fully quit and reopen DeepSeek Harness** — refreshing the page or reopening the sidebar is not enough. DSH can hot-refresh the UI, but the **Host only loads new code when DSH starts**.
-3. After restarting, confirm that Settings shows version `1.0.4`, then try artifact preview and the mascot. An old Host can show `未知操作: mascot_start` or leave the old artifact view in place. Starting with v1.0.3, the UI compares `health.hostVersion` and shows a clear full-restart banner instead of only raising the raw action error.
+1. **Starting with v1.3.0, open Plugins → Installed → Proactive Personal Agent and update from its detail page.** The action row shows **Check for updates** or **Update to vX.Y.Z**:
+   - Opening the detail checks the newest stable release once; **Check for updates** runs it again.
+   - When a newer version is offered, click **Update to vX.Y.Z**, then **Update now** in the confirmation dialog.
+   - DSH Plugin Manager removes the old version, installs the new release, reloads, and attempts rollback if installation fails. Pinned Git and registry installs use native `updateBundle`. Older unpinned `github:owner/repo` installs are migrated automatically to a commit-pinned install and use the native path afterwards. Linked local source checkouts are clearly reported as not self-updatable.
+   - Follow any prompt to refresh or **fully quit and reopen DeepSeek Harness**, especially when a restart is reported (for example when Host HMR is unavailable). A page refresh alone is not enough to load Host code.
+2. **Users still on v1.0.4 or earlier must manually update to v1.3.0 one last time**, because those builds do not contain this button: re-add the GitHub URL in **Add plugin** (or remove the old version first if no update action exists). Removing it does not delete the `personal_agent` ledger; keep the data if asked. After v1.3.0 is installed and restarted, future updates are available directly from the bundle detail page.
+3. After updating, confirm that Settings shows version `1.3.0`. If the UI is newer than the running Host, the top banner asks for a full restart; other old-Host symptoms include `未知操作: mascot_start` or the old artifact view.
+
+> Update checks only read GitHub tags. If the network is unavailable the page reports that it cannot reach GitHub; tasks, reminders and artifact previews keep working, and you can still reinstall manually as above.
 
 ## First use
 

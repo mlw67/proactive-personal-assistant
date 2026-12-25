@@ -29,7 +29,7 @@ const licenseText = await read('LICENSE')
 assert.match(licenseText, /^Mozilla Public License Version 2\.0/)
 assert.match(licenseText, /Exhibit A - Source Code Form License Notice/)
 assert.match(licenseText, /Exhibit B - "Incompatible With Secondary Licenses" Notice/)
-for (const sourceFile of ['client.js', 'index.js', 'lib/engine.js', 'lib/plugin.js', 'lib/schema.js', 'lib/tools.js', 'lib/briefs.js', 'lib/mascot-control.js', 'lib/task-draft.js', 'lib/threads.js', 'lib/artifacts.js', 'mascot/mascot.py', 'scripts/build_mascot_assets.py', 'scripts/lituan_pixel.py']) {
+for (const sourceFile of ['client.js', 'index.js', 'lib/engine.js', 'lib/plugin.js', 'lib/schema.js', 'lib/tools.js', 'lib/briefs.js', 'lib/mascot-control.js', 'lib/task-draft.js', 'lib/threads.js', 'lib/artifacts.js', 'lib/updater.js', 'mascot/mascot.py', 'scripts/build_mascot_assets.py', 'scripts/lituan_pixel.py']) {
   const sourceText = await read(sourceFile)
   assert.ok(sourceText.includes('Mozilla Public'), `${sourceFile} must carry the MPL source-form notice`)
   assert.ok(sourceText.includes('https://mozilla.org/MPL/2.0/'), `${sourceFile} must include the MPL notice URL`)
@@ -56,6 +56,9 @@ assert.match(client, /sidebar\.panellist/)
 assert.match(client, /personal-agent\/state/)
 assert.match(client, /personal-agent\/actions/)
 assert.doesNotMatch(client, /__COMPONENTS__/)
+assert.match(client, /plugins\.detail\.actions/)
+assert.match(client, /action:\s*'plugin_update_check'/)
+assert.match(client, /action:\s*'plugin_update_apply'/)
 const guideTools = await read('lib/tools.js')
 const guides = guideTools.match(/name:\s*'pa_[^']+'/g) || []
 assert.equal(guides.length, 7, 'exactly seven model tools belong to the scoped assistant session')

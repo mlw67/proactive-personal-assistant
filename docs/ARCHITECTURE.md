@@ -82,6 +82,7 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 - `lib/mascot-control.js`：用 argv 数组（不经 shell 拼接）启动本地 `mascot.py`，读取 `mascot.pid` 并只停止该 PID 指向的存活进程；`status/start/stop` 返回结构化结果。`--theme sprout|datawhale|lituan` 决定素材。
 - `lib/threads.js`：生成/解析任务与提醒的消息上下文前缀（`【任务 · T-001 · 标题】` / `【提醒 · N-0001 · 标题】`）。`readConsoleTranscript()` 用它把事件转成带 `context` 的消息行，并把前缀从显示文本中移除；旧版 `【标题 · T-001】` 仍能识别。一条用户消息后的助手回复继承同一上下文；自动唤醒消息不继承。
 - `lib/artifacts.js`：`previewArtifact()` 读取账本中某条 run 记录的产物（Markdown/文本/图片/PDF data URL，或内置 ZIP/XML 解析的 XLSX 前 200×30）；`saveArtifactText()` 仅允许 UTF-8 文本/Markdown/代码 ≤ 1 MB，以 mtime+size 冲突保护写回原路径。PDF/XLSX 等二进制只预览，不经浏览器写回。它不发起网络请求。
+- `lib/updater.js`：`gitLatestRelease()` 用 `execFile('git', ['ls-remote','--tags', ...])` 只读公开 GitHub 仓库的标签，从 `^{}`  peeled SHA 取注记标签指向的提交，按稳定 SemVer 选最新；60 秒缓存，不发送任务数据。`createUpdateService()` 提供 `check()` 与 `apply()`：检查列出本包的 `pluginManager.listBundles({names})`，registry 或已固定提交的 Git 源调用 `pluginManager.updateBundle(name, version, {spec})`；旧的未固定 `github:owner/repo` 源走一次 `removeBundle` → `installBundle("github:...#<sha>", {expected:{name,version},enabled})` 的迁移，失败则重装旧源，之后由 DSH 原生 `updateBundle` 管理。`link:` 本地源码安装不自动更新。
 
 回合是否成功不以「入队成功」为准，以模型调用 `pa_autonomy_checkpoint` 为准。未回报的轮次由下一次 tick 的租约检查暂停。
 
@@ -154,7 +155,7 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 | `GET` | `/personal-agent/state` | 完整 UI 投影：counts/budget/tasks/notices/decisions/events/runs/taskArtifacts/messages/settings/briefs/mascot/health（含 `hostVersion` 与 `features`） |
 | `POST` | `/personal-agent/actions` | 本机 owner 动作入口；非 owner 返回 403 |
 
-支持动作：`create_task`, `update_task`, `complete_task`, `reopen_task`, `delete_task`, `set_autonomy`, `resolve_decision`, `create_notice`, `ack_notice`, `ack_all_notices`, `snooze_notice`, `ask_assistant`, `draft_task`, `artifact_preview`, `artifact_save`, `set_mode`, `update_settings`, `mascot_start`, `mascot_stop`。
+支持动作：`create_task`, `update_task`, `complete_task`, `reopen_task`, `delete_task`, `set_autonomy`, `resolve_decision`, `create_notice`, `ack_notice`, `ack_all_notices`, `snooze_notice`, `ask_assistant`, `draft_task`, `artifact_preview`, `artifact_save`, `plugin_update_check`, `plugin_update_apply`, `set_mode`, `update_settings`, `mascot_start`, `mascot_stop`。
 
 `ask_assistant` 把消息入队到专属会话，消息带可选任务上下文前缀；页面通过轮询 state 读取转录。自动唤醒指令以 `【主动推进 · ` 开头，在 UI 转录中过滤掉其指令正文，只保留助理对用户的可见回复。POST 成功后 Host 写小精灵投影，并可能提前触发一次节拍。
 
@@ -163,6 +164,8 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 `ask_assistant` 的 `context` 可以是 `{kind:'task'|'notice', id, label}`。`lib/threads.js` 将它前缀写入专属会话的 user 消息，并在读取 transcript 时重建 `messages[].context`（不把前缀显示给用户），因此任务/提醒/助理三个入口共享同一段真实对话。`artifact_preview` / `artifact_save` 只接受 `(taskId, runId, index)` 并核对它们指向 `run.artifacts[index]`：不存在任意路径参数。保存成功会追加 `artifact_saved` 事件，并把 `taskArtifacts` 去重更新到下一份 UI state。
 
 `health.hostVersion`（来自 `PLUGIN_VERSION`，由 `check-package.mjs` 与 manifest、client VERSION 对比）让 UI 能发现“客户端已热更新但 Host 仍是旧模块”的升级状态：`App` 会显示“完全退出并重新打开 DSH”的 banner，并阻止小精灵按钮把 `UNKNOWN_ACTION` 原样抛给用户。
+
+更新动作只接受 owner，且不接收调用方给的版本、URL 或 spec：`plugin_update_check` 每次从 GitHub 标签解析最新稳定版本；`plugin_update_apply` 在 Host 内重新检查，只通过 DSH `pluginManager` 修改 profile。`updateBundle` 自己处理 HMR 卸载/重装/回滚；未固定的旧 GitHub 源由我们的迁移分支处理同样的顺序，并报告 `application` / `restartRequired` / 恢复状态。更新不需要模型，也不会修改账本内容。
 
 ## 6. 模型工具接口
 
@@ -182,7 +185,7 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
   - `sidebar.panellist`：id `personal-agent`，order 24，label 读取 locale，图标为当前色 SVG；
   - `main`：key `personal-agent`，渲染 `App`；
 - `App` 使用普通 `fetch` 轮询 state；所有写动作走 `runAction`，错误显示成可关闭 banner。5 秒一次刷新、页面隐藏时暂停。
-- UI 组件按标签组织但都在一个模块内：`Overview`、`BriefTab`（`DailyBrief` / `WeeklyBrief` / `QuadrantsView`）、`TasksTab`/`TaskCard`（`TaskArtifacts`、`ContextChat`）、`NoticesTab`/`NoticeCard`（`ContextChat`）、`DecisionsTab`/`DecisionCard`、`AssistantTab`（`Markdown`）、`ArtifactModal`、`SettingsModal`、`TaskForm`（含自然语言草稿区）、`NoticeForm`。
+- UI 组件按标签组织但都在一个模块内：`Overview`、`BriefTab`（`DailyBrief` / `WeeklyBrief` / `QuadrantsView`）、`TasksTab`/`TaskCard`（`TaskArtifacts`、`ContextChat`）、`NoticesTab`/`NoticeCard`（`ContextChat`）、`DecisionsTab`/`DecisionCard`、`AssistantTab`（`Markdown`）、`ArtifactModal`、`SettingsModal`、`TaskForm`（含自然语言草稿区）、`NoticeForm`，以及注册到 `plugins.detail.actions` 的 `PluginUpdateAction`（只在 `subject.pkg.name === 'dsh-proactive-personal-assistant'` 时渲染）。它向自己的 Host 路由发送 owner-only 的更新检查/应用动作，并显示确认、结果或错误；样式使用独立的 `.pa-update-*` 类以免依赖 `.pa-page`。
 - `Markdown` 是无依赖、无 innerHTML 的安全渲染器：段落/标题/有序与无序列表/引用/代码/表格/安全的 http(s) 或 mailto 链接；扩展重点语法 `==高亮==`、`!!红色风险!!`、`++绿色建议++`、`~~删除线~~`。支持强调内嵌行内代码（最多递归两层），未知/危险协议与原始 HTML 只显示为纯文本。
 - 静态文案全部经 `t()`；辅助 `tx()` 只负责 `{name}` 插值与缺省回退。没有 HTML 注入：唯一 `dangerouslySetInnerHTML` 用于固定字符串 `STYLES`。
 - 模态框支持 Escape、初始焦点、Tab 焦点循环与恢复之前的焦点；表单有标签与错误文本。
@@ -221,6 +224,7 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 | 简报与四象限 | 只读聚合，无模型参与、无任务写入 |
 | 任务/提醒就地对话 | 仅用户点击发送才入队；消息带上下文标签，不自动改任务 |
 | 产物预览与文本保存 | 本地读取/原子写入，无模型调用；XLSX 解析在 Host 离线完成 |
+| 检查/应用插件更新 | 只要打开本插件详情或点检查会 `git ls-remote` 到公开 GitHub 读标签；确认后由 DSH 插件管理器经 pnpm 安装。无模型调用 |
 | 浏览器模块独立于模型上下文 | 工作台源码大小不进入任何请求 |
 | 专属会话作用域 | 唯一的 7 个工具和守则不对其他会话可见 |
 | 小快照 + 任务范围 | 工具读账本默认只返回必要摘要，事件/完整列表不自动灌入 |
@@ -228,7 +232,7 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 | 串行代码维护状态 | 不靠模型推理来「记住预算」或「防重复」 |
 | 失败回滚/租约 | 失败不会导致无限重试烧 Token |
 
-安装/启动本身不发出任何模型请求，专属会话初始为空；只有用户发消息（含任务/提醒就地对话与让助理修改产物）、点击「拆解成草稿」，或某个已授权轮次被 claim 后才会调用 DSH 的模型。
+安装/启动本身不发出任何模型请求，专属会话初始为空；只有用户发消息（含任务/提醒就地对话与让助理修改产物）、点击「拆解成草稿」，或某个已授权轮次被 claim 后才会调用 DSH 的模型。除模型调用外唯一的网络访问是用户触发/打开本插件详情时的更新标签查询与确认后的更新下载。
 
 ## 10. 可扩展点
 

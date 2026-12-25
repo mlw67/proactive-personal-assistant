@@ -15,7 +15,8 @@ npm run check
 - `tests/mascot-control.test.mjs`：路径解析、Windows/非 Windows Python 候选、存活检查、主题校验，以及不真正启动 GUI 的状态测试。
 - `tests/threads.test.mjs`：任务/提醒上下文前缀的生成与解析、标题含 ` · `、旧版任务前缀与普通聊天消息兼容。
 - `tests/artifacts.test.mjs`：用真实 XLSX fixture 测试多工作表、日期/布尔/换行单元格解析；PDF 只读 data URL 预览；文本预览/保存/冲突保护、二进制不可直接编辑、缺失文件与路径解析。
-- `tests/client.test.mjs`：用假的 React 与模块加载器执行浏览器入口，确认 id 与包名一致、注入两个 slot、词典有 `zh`/`en`、静态与动态文案键在两种语言都存在；并用假 React 树检查 Markdown 的加粗、删除线、高亮、红绿强调、列表、表格、安全链接、拒绝危险协议与原始 HTML 不注入。它不声称已完成真实浏览器渲染。
+- `tests/updater.test.mjs`：稳定 SemVer 比较与注记标签 `^{}` peeled 提交选择；GitHub 源识别；更新检查缓存、可用/本地链接/管理器缺失状态；原生 `updateBundle` 对 Git / registry 的调用、旧未固定源移除→固定提交安装及失败恢复；失败诊断、restart-required 与网络错误结构。
+- `tests/client.test.mjs`：用假的 React 与模块加载器执行浏览器入口，确认 id 与包名一致、注入 sidebar/main/plugin-detail 三个 slot、词典有 `zh`/`en`、静态与动态文案键在两种语言都存在；并用假 React 树检查 Markdown 的加粗、删除线、高亮、红绿强调、列表、表格、安全链接、拒绝危险协议与原始 HTML 不注入。它不声称已完成真实浏览器渲染。
 - `scripts/check-package.mjs`：manifest、版本一致、许可证/源码头、导出、bundle patch、包文件覆盖、locale、详情图/图标尺寸与静态约束、`sprout`/`datawhale`/`lituan` 各 4×8 帧、Lituan 像素生成器 NEAREST 约束、设置页内嵌图标与文件字节一致、非标准库依赖、无原项目领域内容。
 
 Node 内置的 `node:test` 不提供浏览器 DOM；渲染层的实际外观与交互需要在已安装的 DSH 桌面/Web 环境中验收（见第 3 节）。
@@ -59,6 +60,8 @@ Node 内置的 `node:test` 不提供浏览器 DOM；渲染层的实际外观与�
 - [ ] XLSX/二进制在「让助理修改这份产物」输入要求并发送：切到助理标签，消息含产物路径与任务上下文，不直接覆盖文件。
 - [ ] 助理回复中有 Markdown 时按格式渲染（不需要第三方库），原始 `<img ...>` 不会变成 DOM。
 - [ ] 升级检验：UI 版本与 Host 的 `health.hostVersion` 不一致时展示「完全退出并重新打开 DSH」提示；旧 Host 下点击启动小精灵不再显示原始 `UNKNOWN_ACTION` 文案。重启 DSH 后版本一致且提示消失。
+- [ ] 打开 **插件（Plugins）→ 已安装 → 主动式 Personal agent 助理** 详情：右上出现「检查更新」/「更新到 vX」；有新版时确认框显示当前/目标版本与更新说明链接；确认后由 DSH 插件管理器更新，随后显示成功或需重启提示。更新后检查 profile 依赖固定到完整提交（或 registry/原生路径）、`listBundles` 显示新版本，`settings` 显示 Host 版本一致。
+- [ ] 本地 `link:` 安装打开详情会显示不能一键更新；更新检查断网时只显示检查失败，任务/提醒/产物仍可用且没有数据被改动。
 
 ### 有界主动推进
 

@@ -15,7 +15,8 @@ window.__ModuleLoader__.load({
     const PANEL_ID = 'personal-agent'
     const STATE_ROUTE = 'personal-agent/state'
     const ACTION_ROUTE = 'personal-agent/actions'
-    const VERSION = '1.2.0'
+    const VERSION = '1.3.0'
+    const PLUGIN_PACKAGE = 'dsh-proactive-personal-assistant'
     const LITUAN_ICON_DATA = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIQAAACKCAYAAABrTuLXAAAER0lEQVR42u2dP2gUQRTGJ2qhndcEUdRCG4WkiHpYqJVBEBE1ZVIIprFSsRBMbTpJrLWwiOWhWAiSLtp4xhQRYmOjQhAF09qEs7vMyT72vb2Z29m9369alr3LHHz5vn3z1zkAAAAAAAAAAAAAAIB0GUmtQWeOn+tYnv/49f0I7Q/HLv4nAEGAyJ7UbPbt1GXTZy+1XKds+616+3EIQBBQoSrjz4P5rm02Jk91728tfzLa75uBvb1LMVGV9uMQgCCgBpERihj22081kUL7cQhAEIAgAEEAggA3NGMZjRv7wn9pq4JtHmD7cQhAEFDRyFDx63D2/dEfmbfbL6a6183p4kPMfmeU/52h2unTnG4xlgFEBhAZgWNCekZhy0PdThwCEATULDI09puCLVelnTgEIAhAEIAgAEEAggAEAQgCEAQgCEAQgCAAQQCCAMfwdw2xbhvohEmw7YW7OAQQGUBkVIvmvcXcZ1TrKczxofi7FYwVHAIQBFQ0MmaPjXav168+zLbld4+K/4Hva4U/qokhKVZSjhIcAhAEVCgypJgYfz3fvX7WCLSL4ZGJ4FGiiRU/SmJUQDgEIAhw9d3J9tbGSicrJtqrd3Zs9vSTuPERuSpJeZMQHAIQBFQoMvwhaT8OolcZBy7sXP9cKSUy2GMKiAwgMmzb/QnjEbNbI+VUEyVVHCnEBw4BCAISiQxxV1hpTCFlIkdGWfGBQwCCAFezSbZ+h5KPpnMpiqcLM6Dai66MdSX9xAoOAQgCSqwyzOdNKCqO5vm53Gf6mnxrrCz8KiD22pCe5YSfl7KfGZspHB84BCAIGHCV0fmw0LHYKRRk/eXO9fj1zChpjs2YjpfCIQBBwAAiw68mVDGxvDv7/uRabvXhVxB+xXHx7JXsz+4/GuZH+t/j2XXvCYCt/PaIv327cMXhn/wqVR84BCAIKDEyNJ1OYnxI9miMkp4OqFDRoMF7q+/tgFJ81vzbt21LBb2OKRwCiAwoMTLMYxNWjG/a1pjw7fS/DhzTfVWU+B1HMX67c4pzz1s4BBAZMNQzpoQ3fLdXiI+/3+LGhKKdm8/zh+MPTpzEIYDIACIjYkwI0aB6GxfioK+YkOLg5lxufGyubZQeHzgEIAgIGBn+rJvmtMvtpJI6SVLbji81/Pi49viLcQfdFg4BRAakVmVI8QFuICvBNdWTdSgchwAEAQPomLIuGdNUKMOMX1m8un/CZXVwaYb4WcoHRAbUYCzD2sE1zDFhnQnGhiFAZICr7+bnzjqJVzMUnhjSkLc1JvznQ+0rhUMAgoAaRIbT7NGUcHyEiolDt5+y+TkQGeCYZKs+O0PairBntXUC8eHHhFQRpBYTOAQgCKjZuoyeKFn9nXmOtr/PUux1FpqZSNbxCClicAhAEODomCpacZjtXbFZel8RFqhtnP0NRAYQGVGPE3IRJgBXvW04BCAIAAAAAAAAAAAAqBH/AHoSnZXyjF0UAAAAAElFTkSuQmCC'
     const XLSX_PREVIEW_ROWS = 200
     const XLSX_PREVIEW_COLS = 30
@@ -609,7 +610,42 @@ window.__ModuleLoader__.load({
   .pa-artifact-list { grid-template-columns:1fr; }
   .pa-artifact-meta-path { flex-basis:100%; }
   .pa-artifact-ask-row { flex-wrap:wrap; }
-}
+    }
+`
+
+    // Registered into the DSH Plugins page as a detail action. These styles
+    // are standalone because that page is outside .pa-page.
+    const UPDATE_STYLES = `
+.pa-update-action, .pa-update-overlay { --pu-accent: var(--dsw-alias-state-business-primary); --pu-card: var(--dsw-alias-bg-layer-1); --pu-base: var(--dsw-alias-bg-base); --pu-soft: var(--dsw-alias-bg-module-platform); --pu-border: var(--dsw-alias-border-l2); --pu-border-strong: var(--dsw-alias-border-l3); --pu-text: var(--dsw-alias-label-primary); --pu-text-2: var(--dsw-alias-label-secondary); --pu-text-3: var(--dsw-alias-label-tertiary); --pu-fg: var(--dsw-alias-label-primary-foreground); font-family:inherit; }
+.pa-update-action { display:inline-flex; flex-wrap:wrap; align-items:center; gap:7px; min-width:0; }
+.pa-update-btn { display:inline-flex; align-items:center; justify-content:center; gap:5px; height:30px; padding:0 11px; border:0.5px solid var(--pu-border); border-radius:9px; background:var(--pu-base); color:var(--pu-text); font:inherit; font-size:12px; font-weight:500; line-height:1; white-space:nowrap; cursor:pointer; transition:border-color .15s ease, background .15s ease, opacity .15s ease; }
+.pa-update-btn:hover:not(:disabled) { border-color:var(--pu-border-strong); background:color-mix(in srgb, var(--pu-soft) 55%, var(--pu-base)); }
+.pa-update-btn:focus-visible { outline:2px solid var(--pu-accent); outline-offset:2px; }
+.pa-update-btn:disabled { opacity:.55; cursor:default; }
+.pa-update-btn-primary { border-color:transparent; background:var(--pu-accent); color:var(--pu-fg); font-weight:600; }
+.pa-update-btn-primary:hover:not(:disabled) { border-color:transparent; background:color-mix(in srgb, var(--pu-accent) 88%, black); }
+.pa-update-note { color:var(--pu-text-3); font-size:11px; line-height:1.5; white-space:normal; }
+.pa-update-note[data-tone="warn"] { color:var(--dsw-alias-state-warn-primary); }
+.pa-update-note[data-tone="error"] { color:var(--dsw-alias-state-error-primary); max-width:340px; overflow-wrap:anywhere; }
+.pa-update-spin { animation:pa-update-rotate .9s linear infinite; }
+@keyframes pa-update-rotate { to { transform:rotate(360deg); } }
+.pa-update-overlay { position:fixed; inset:0; z-index:10000; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(18, 14, 28, .42); }
+.pa-update-dialog { width:min(460px, 100%); max-height:min(86vh, 700px); overflow:auto; padding:20px 20px 16px; border:0.5px solid var(--pu-border-strong); border-radius:17px; background:var(--pu-card); color:var(--pu-text); box-shadow:0 22px 70px rgba(0, 0, 0, .32); font-size:13px; line-height:1.65; }
+.pa-update-dialog-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:9px; }
+.pa-update-dialog-title { margin:0; font-size:16px; line-height:1.45; font-weight:650; }
+.pa-update-dialog-sub { margin:4px 0 0; color:var(--pu-text-2); font-size:12px; }
+.pa-update-close { flex:none; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; padding:0; border:0; border-radius:8px; background:transparent; color:var(--pu-text-2); cursor:pointer; }
+.pa-update-close:hover:not(:disabled) { background:var(--pu-soft); color:var(--pu-text); }
+.pa-update-close:disabled { opacity:.4; cursor:default; }
+.pa-update-verse-row { display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin:12px 0; padding:10px 12px; border:0.5px solid var(--pu-border); border-radius:11px; background:var(--pu-base); font-size:12px; }
+.pa-update-version { display:inline-flex; align-items:center; min-height:23px; padding:1px 8px; border-radius:7px; background:var(--pu-soft); color:var(--pu-text); font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:11.5px; }
+.pa-update-version[data-new="true"] { background:color-mix(in srgb, var(--pu-accent) 12%, var(--pu-base)); color:var(--pu-accent); font-weight:650; }
+.pa-update-arrow { color:var(--pu-text-3); }
+.pa-update-link { color:var(--pu-accent); font-size:11.5px; text-decoration:underline; text-underline-offset:2px; }
+.pa-update-dialog p { margin:0 0 9px; color:var(--pu-text-2); }
+.pa-update-detail { padding:8px 10px; border-radius:9px; background:var(--pu-soft); color:var(--pu-text-3); font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:11px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+.pa-update-dialog-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:7px; margin-top:13px; }
+@media (max-width:640px) { .pa-update-overlay { align-items:flex-end; padding:10px; } .pa-update-dialog { width:100%; border-radius:17px 17px 13px 13px; } }
 `
 
     const ZH = {
@@ -1071,6 +1107,41 @@ window.__ModuleLoader__.load({
       'error.CONTENT_TOO_LARGE': '内容太大，面板内只适合编辑 1 MB 以内的文本。',
       'error.ARTIFACT_SAVE_FAILED': '保存失败，请稍后重试。',
       'error.ARTIFACT_UNREADABLE': '读取产物失败。',
+      'update.check': '检查更新',
+      'update.checking': '检查更新中…',
+      'update.upToDate': '已是最新 · v{version}',
+      'update.availableButLocal': '发现 v{version}，本地源码安装不能一键更新',
+      'update.availableButUnmanaged': '发现 v{version}，需用插件页重新安装后启用自动更新',
+      'update.applyTo': '更新到 v{version}',
+      'update.applying': '正在更新…',
+      'update.confirmTitle': '更新主动式 Personal agent',
+      'update.confirmSub': '通过 DSH 插件管理器更新',
+      'update.currentLabel': '当前',
+      'update.releasedAt': '版本信息：{time}',
+      'update.releaseNotes': '查看更新说明',
+      'update.confirmBody': '更新会先卸载旧版再安装 v{version}，期间 Personal Agent 会短暂从侧栏消失并重新加载；如安装失败，会尝试恢复旧版。',
+      'update.note': '任务、提醒、待拍板、产物和设置都保存在本机账本中，更新不会删除它们。更新完成后可能需要按提示刷新或完全重启 DSH。',
+      'update.confirmButton': '立即更新',
+      'update.cancel': '取消',
+      'update.doneTitle': '更新完成',
+      'update.doneBody': '已安装 v{version}。Personal Agent 会重新加载；如果侧栏没有出现，请刷新页面。',
+      'update.restartTitle': '新版本已安装，需要重启',
+      'update.restartBody': '已安装 v{version}。请完全退出并重新打开 DeepSeek Harness，以加载新版本的 Host 代码。',
+      'update.failedTitle': '更新没有完成',
+      'update.restored': '已恢复更新前的版本，本地数据未受影响。',
+      'update.restoreFailed': '恢复旧版也失败了；请在插件页重新安装。',
+      'update.close': '完成',
+      'update.disabledClose': '正在更新，请稍候…',
+      'update.errorButUnmanaged': '当前为本地源码安装，无法一键更新。请在插件页粘贴 GitHub 地址安装，或手动更新本地源码。',
+      'error.UPDATE_CHECK_FAILED': '暂时无法连接 GitHub 检查更新，请稍后再试。',
+      'error.NO_RELEASE_TAG': '仓库尚未发布可用版本。',
+      'error.INVALID_RELEASE': '更新源返回了无效的版本信息。',
+      'error.PLUGIN_MANAGER_UNAVAILABLE': '当前 DSH Host 没有可用的插件管理器。',
+      'error.NOT_MANAGED': '当前安装方式不支持一键更新，请通过 DSH 插件页从 GitHub 地址重新安装。',
+      'error.NOT_INSTALLED': '没有找到已安装的 Personal Agent 插件。',
+      'error.LOCAL_LINK': '当前是本地源码链接安装，不能一键更新；请在本地更新源码，或改为通过插件页 GitHub 地址安装。',
+      'error.UPDATE_FAILED': '插件管理器未能完成更新。',
+      'error.UPDATE_NOT_AVAILABLE': '当前没有可应用的更新。',
     }
 
     const EN = {
@@ -1532,6 +1603,41 @@ window.__ModuleLoader__.load({
       'error.CONTENT_TOO_LARGE': 'That content is too large. Inline editing is limited to 1 MB of text.',
       'error.ARTIFACT_SAVE_FAILED': 'Could not save. Try again in a moment.',
       'error.ARTIFACT_UNREADABLE': 'Could not read the artifact.',
+      'update.check': 'Check for updates',
+      'update.checking': 'Checking for updates…',
+      'update.upToDate': 'Up to date · v{version}',
+      'update.availableButLocal': 'v{version} is available; a local source install cannot self-update',
+      'update.availableButUnmanaged': 'v{version} is available; reinstall from Plugins to enable direct updates',
+      'update.applyTo': 'Update to v{version}',
+      'update.applying': 'Updating…',
+      'update.confirmTitle': 'Update Proactive Personal Agent',
+      'update.confirmSub': 'Updates through DSH Plugin Manager',
+      'update.currentLabel': 'Current',
+      'update.releasedAt': 'Release: {time}',
+      'update.releaseNotes': 'View release notes',
+      'update.confirmBody': 'The update removes the old version and installs v{version}. Personal Agent will briefly disappear from the sidebar and reload. If installation fails, the previous version is restored.',
+      'update.note': 'Tasks, reminders, decisions, artifacts and settings stay in the local ledger and are not deleted. After updating you may need to refresh or fully restart DSH when prompted.',
+      'update.confirmButton': 'Update now',
+      'update.cancel': 'Cancel',
+      'update.doneTitle': 'Update complete',
+      'update.doneBody': 'v{version} is installed. Personal Agent will reload; refresh the page if the panel does not return.',
+      'update.restartTitle': 'New version installed — restart required',
+      'update.restartBody': 'v{version} is installed. Fully quit and reopen DeepSeek Harness to load the new Host code.',
+      'update.failedTitle': 'Update did not complete',
+      'update.restored': 'The previous version was restored; your local data was not affected.',
+      'update.restoreFailed': 'Restoring the previous version also failed. Reinstall it from the Plugins page.',
+      'update.close': 'Done',
+      'update.disabledClose': 'Updating — please wait…',
+      'update.errorButUnmanaged': 'This is a local source install and cannot update directly. Reinstall from the Plugins page with the GitHub URL, or update the local checkout.',
+      'error.UPDATE_CHECK_FAILED': 'Could not reach GitHub to check for updates. Try again shortly.',
+      'error.NO_RELEASE_TAG': 'The repository has no usable release tag yet.',
+      'error.INVALID_RELEASE': 'The update source returned invalid version information.',
+      'error.PLUGIN_MANAGER_UNAVAILABLE': 'The DSH Host plugin manager is not available.',
+      'error.NOT_MANAGED': 'This installation method cannot self-update. Reinstall from the DSH Plugins page using the GitHub URL.',
+      'error.NOT_INSTALLED': 'The installed Personal Agent bundle could not be found.',
+      'error.LOCAL_LINK': 'This is a linked local source checkout and cannot self-update. Update the checkout or install from the GitHub URL in Plugins.',
+      'error.UPDATE_FAILED': 'Plugin Manager could not complete the update.',
+      'error.UPDATE_NOT_AVAILABLE': 'There is no update to apply right now.',
     }
 
     function translated(t, key, vars) {
@@ -3714,6 +3820,148 @@ window.__ModuleLoader__.load({
       return page
     }
 
+    function PluginUpdateAction(props) {
+      const t = props.t
+      const target = Boolean(props.subject && props.subject.kind === 'bundle' && props.subject.pkg && props.subject.pkg.name === PLUGIN_PACKAGE)
+      const [check, setCheck] = useState(null)
+      const [checking, setChecking] = useState(true)
+      const [nonce, setNonce] = useState(0)
+      const [dialogOpen, setDialogOpen] = useState(false)
+      const [applying, setApplying] = useState(false)
+      const [result, setResult] = useState(null)
+      const mounted = useRef(true)
+
+      useEffect(function () {
+        if (!target) return undefined
+        let cancelled = false
+        setChecking(true)
+        fetch(ACTION_ROUTE, {
+          method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ action: 'plugin_update_check', force: nonce > 0 }),
+        }).then(function (response) {
+          return response.json().then(function (body) { return { response: response, body: body } })
+        }).then(function (res) {
+          if (cancelled) return
+          if (res.body && res.body.ok === true) setCheck(res.body)
+          else setCheck({ ok: false, code: (res.body && res.body.code) || (res.response.ok ? 'UPDATE_CHECK_FAILED' : 'UPDATE_CHECK_FAILED'), detail: res.body && res.body.detail ? res.body.detail : undefined })
+          setChecking(false)
+        }).catch(function () {
+          if (!cancelled) { setCheck({ ok: false, code: 'UPDATE_CHECK_FAILED' }); setChecking(false) }
+        })
+        return function () { cancelled = true }
+      }, [target, nonce])
+
+      useEffect(function () {
+        mounted.current = true
+        return function () { mounted.current = false }
+      }, [])
+
+      useEffect(function () {
+        if (!dialogOpen) return undefined
+        const onKey = function (event) { if (event.key === 'Escape' && !applying) setDialogOpen(false) }
+        window.addEventListener('keydown', onKey)
+        return function () { window.removeEventListener('keydown', onKey) }
+      }, [dialogOpen, applying])
+
+      async function applyUpdate() {
+        if (applying) return
+        setApplying(true)
+        setResult(null)
+        let body
+        try {
+          const response = await fetch(ACTION_ROUTE, {
+            method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ action: 'plugin_update_apply' }),
+          })
+          try { body = await response.json() } catch (_) { body = null }
+          if (!body) body = { ok: false, code: 'UPDATE_FAILED' }
+        } catch (_) {
+          body = { ok: false, code: 'UPDATE_FAILED', detail: 'connection lost while Plugin Manager applied the update' }
+        }
+        if (!mounted.current) return
+        setApplying(false)
+        setResult(body)
+        if (body && body.ok === true && body.updated === true) {
+          setCheck({ ok: true, status: 'current', currentVersion: body.to, latest: (check && check.latest) || null, canApply: false, reason: null, mode: null })
+        }
+      }
+
+      if (!target) return null
+      const available = Boolean(check && check.ok && check.status === 'available')
+      const canApply = Boolean(available && check.canApply)
+      let message = null
+      let messageTone = 'muted'
+      if (checking && !check) message = tx(t, 'update.checking')
+      else if (check && !check.ok) { message = errorText(t, check); messageTone = 'error' }
+      else if (check && available) {
+        if (!check.canApply) {
+          message = check.reason === 'LOCAL_LINK'
+            ? tx(t, 'update.availableButLocal', { version: check.latest.version })
+            : tx(t, 'update.availableButUnmanaged', { version: check.latest.version })
+          messageTone = 'warn'
+        }
+      } else if (check && check.ok) message = tx(t, 'update.upToDate', { version: check.currentVersion || VERSION })
+      const time = check && check.latest ? check.latest.publishedAt || check.latest.tag : ''
+      let modal = null
+      if (dialogOpen && check && check.latest) {
+        const success = result && result.ok === true && result.updated === true
+        const failed = result && !success
+        const title = success
+          ? tx(t, result.restartRequired ? 'update.restartTitle' : 'update.doneTitle')
+          : failed ? tx(t, 'update.failedTitle') : tx(t, 'update.confirmTitle')
+        const targetVersion = check.latest.version
+        modal = h('div', {
+          className: 'pa-update-overlay', role: 'presentation',
+          onMouseDown: function (event) { if (event.target === event.currentTarget && !applying) setDialogOpen(false) },
+        },
+          h('div', { className: 'pa-update-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pa-update-dialog-title' },
+            h('div', { className: 'pa-update-dialog-head' },
+              h('div', null,
+                h('h3', { className: 'pa-update-dialog-title', id: 'pa-update-dialog-title' }, title),
+                h('p', { className: 'pa-update-dialog-sub' }, tx(t, 'update.confirmSub'))),
+              h('button', { type: 'button', className: 'pa-update-close', disabled: applying, 'aria-label': tx(t, 'update.cancel'), title: tx(t, 'update.cancel'), onClick: function () { if (!applying) setDialogOpen(false) } }, h(Icon, { name: 'x', size: 15 }))),
+            h('div', { className: 'pa-update-verse-row' },
+              h('span', null, tx(t, 'update.currentLabel')),
+              h('span', { className: 'pa-update-version' }, 'v' + check.currentVersion),
+              h('span', { className: 'pa-update-arrow', 'aria-hidden': 'true' }, '→'),
+              h('span', { className: 'pa-update-version', 'data-new': 'true' }, 'v' + targetVersion)),
+            success ? h('p', null, tx(t, result.restartRequired ? 'update.restartBody' : 'update.doneBody', { version: result.to || targetVersion }))
+              : failed ? h(Fragment, null,
+                h('p', null, errorText(t, result)),
+                result.restored ? h('p', null, tx(t, 'update.restored')) : null,
+                result.restored === false && result.restoreDetail ? h('p', null, tx(t, 'update.restoreFailed')) : null,
+                result.detail ? h('div', { className: 'pa-update-detail' }, result.detail) : null)
+              : h(Fragment, null,
+                h('p', null, tx(t, 'update.confirmBody', { version: targetVersion })),
+                h('p', null, tx(t, 'update.note')),
+                h('a', { className: 'pa-update-link', href: check.latest.url, target: '_blank', rel: 'noreferrer noopener' }, tx(t, 'update.releaseNotes') + ' ↗')),
+            h('div', { className: 'pa-update-dialog-actions' },
+              success || failed
+                ? h('button', { type: 'button', className: 'pa-update-btn pa-update-btn-primary', onClick: function () { setDialogOpen(false); setResult(null) } }, tx(t, 'update.close'))
+                : h(Fragment, null,
+                  h('button', { type: 'button', className: 'pa-update-btn', disabled: applying, onClick: function () { if (!applying) setDialogOpen(false) } }, tx(t, 'update.cancel')),
+                  h('button', { type: 'button', className: 'pa-update-btn pa-update-btn-primary', disabled: applying, onClick: function () { void applyUpdate() } },
+                    h('span', { className: applying ? 'pa-update-spin' : '', style: { display: 'inline-flex' } }, h(Icon, { name: 'refresh', size: 13 })),
+                    applying ? tx(t, 'update.applying') : tx(t, 'update.confirmButton'))))))
+      }
+      return h(Fragment, null,
+        h('style', { dangerouslySetInnerHTML: { __html: UPDATE_STYLES } }),
+        h('div', { className: 'pa-update-action' },
+          canApply
+            ? h('button', {
+              type: 'button', className: 'pa-update-btn pa-update-btn-primary', disabled: applying || checking,
+              title: time ? tx(t, 'update.releasedAt', { time }) : tx(t, 'update.confirmSub'),
+              onClick: function () { setResult(null); setDialogOpen(true) },
+            }, h(Icon, { name: 'refresh', size: 13 }), tx(t, 'update.applyTo', { version: check.latest.version }))
+            : h(Fragment, null,
+              message ? h('span', { className: 'pa-update-note', 'data-tone': messageTone, role: check && !check.ok ? 'status' : undefined }, message) : null,
+              h('button', {
+                type: 'button', className: 'pa-update-btn', disabled: checking || applying,
+                onClick: function () { setNonce(function (n) { return n + 1 }) },
+              }, h('span', { className: checking ? 'pa-update-spin' : '', style: { display: 'inline-flex' } }, h(Icon, { name: 'refresh', size: 13 })), checking ? tx(t, 'update.checking') : tx(t, 'update.check'))),
+          modal))
+    }
+
     function apply(ctx) {
       ctx.effect(function () {
         return ctx.locale.register(NS, { zh: ZH, en: EN })
@@ -3736,6 +3984,17 @@ window.__ModuleLoader__.load({
           key: PANEL_ID,
           locale: NS,
         }, App)
+      })
+
+      // Add an explicit update control to this bundle's page in DSH Plugins.
+      // Other bundle/row/item detail pages receive the same props and ignore it.
+      ctx.slots.inject('plugins.detail.actions', function () {
+        return ctx.slots.register({
+          name: 'plugins.detail.actions',
+          id: 'personal-agent-update',
+          order: 20,
+          locale: NS,
+        }, PluginUpdateAction)
       })
     }
 
