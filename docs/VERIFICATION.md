@@ -1,6 +1,30 @@
 # 验证记录
 
-日期：2026-12-25。当前对象：`dsh-proactive-personal-assistant@1.2.0`。
+日期：2026-12-25。当前对象：`dsh-proactive-personal-assistant@1.3.5`。
+
+## 1.3.5：DSH 已安装插件详情页直接更新 Personal Agent
+
+### 设计与边界
+
+- 已安装的官方插件来自 registry/官方来源，因此 DSH 插件页自己能给出更新。我们的第三方插件原来以未固定的 `github:owner/repo` 保存；DSH 的 `pluginManager.updateBundle` 只支持 registry 或固定到完整提交的 Git 安装，因此旧来源本身不会出现原生更新按钮。
+- 新实现给插件注册 `plugins.detail.actions`，只在 `subject.pkg.name === 'dsh-proactive-personal-assistant'` 时渲染。详情页右上角自动检查一次 GitHub 标签并显示「已是最新 · vX」或「更新到 vX」、以及手动「检查更新」。点更新有确认框，列出当前/目标版本、说明与链接；应用由 DSH `pluginManager` 完成（不是自己下载覆盖文件）。
+- Host 新增 owner-only `plugin_update_check` / `plugin_update_apply`。检查用 `git ls-remote --tags https://github.com/mlw67/proactive-personal-assistant.git`，处理 annotated tag 的 `^{}` peeled SHA、只取稳定 SemVer、60 秒缓存、不传任务数据、不需要 token。应用时重新检查并在 Host 决定 spec，不信任客户端传来的版本或 URL。
+- 固定 Git 或 registry 来源用原生 `pluginManager.updateBundle`；旧未固定 GitHub 来源先 `removeBundle` → `installBundle` 固定提交的 release，失败恢复旧源。本地 `link:` 显示不能一键更新。所有状态与错误映射到中英 UI，离线只影响更新检查。
+
+### 真实链路验证（隔离 DSH 0.3.0-rc.4 web profile + 无头 Chrome）
+
+1. **v1.3.0 非固定 GitHub 安装 → v1.3.1**：用官方 CLI 在全新 `DSH_HOME` 安装 `github:mlw67/proactive-personal-assistant`（profile dependency 未固定，实际 v1.3.0）。打开 Plugins → 主动式 Personal agent 助理 详情，右上出现「检查更新 / 已是最新 · v1.3.0」；推 v1.3.1 tag 后点检查，按钮变为「更新到 v1.3.1」；确认框真实渲染当前 v1.3.0 → v1.3.1、说明与链接。点击「立即更新」后 profile 依赖变为固定提交 `github:mlw67/proactive-personal-assistant#6f4bd8188f755af47e9371c82f31d6fe7b828ae7`，安装版本 1.3.1，页面重载为 v1.3.1 并显示「已是最新 · v1.3.1」。这验证了旧未固定来源的自动迁移。
+2. **关闭域修复**：v1.3.0→v1.3.1 后 DSH 日志出现旧 handler 的 `DomainError: domain 'personal_agent' is closed`（旧代码在 plugin 已被替换后继续 `publishMascot()`）。v1.3.2 在 `plugin_update_apply` 成功后跳过该动作。v1.3.1 用原生 `updateBundle` 升到 v1.3.2 成功（页面显示 v1.3.2；旧 v1.3.1 handler 仍记录旧错误，符合预期）。后续一次 v1.3.2→v1.3.3 的失败尝试经管理器自动回滚到 v1.3.2（依赖和文件均恢复）。
+3. **HTTPS 修复**：上述 v1.3.2→v1.3.3 的失败根因由 plugin-manager 日志确认：`git -c core.longpaths=true fetch --depth 1 origin 497d6...` 返回 `git@github.com: Permission denied (publickey)`。旧 `pinnedGitSpec` 用 `github:...#<sha>`，pnpm 在提交未缓存时会走 SSH。v1.3.4 改为显式 `git+https://github.com/mlw67/proactive-personal-assistant.git#<sha>`；DSH 的 `pinnedGitOrigin` 视两者为同一仓库，因此仍满足原生 git 更新的 origin 校验。
+4. **最终 v1.3.4 固定安装 → v1.3.5 原生更新**：在另一个全新隔离 profile 用 HTTPS 固定提交安装 v1.3.4（`git+https://github.com/mlw67/proactive-personal-assistant.git#1f73050...`；pnpm 记录为 `github:...#1f73050...`）。详情页初始「已是最新 · v1.3.4」。推 v1.3.5 tag 后点「检查更新」，出现「更新到 v1.3.5」与确认框；点「立即更新」后由 DSH 原生 `pluginManager.updateBundle` 带着显式 HTTPS 固定提交 spec 更新。最新 pnpm 日志显示从 registry/HTTPS 下载 1 个包成功（24.9s，无 SSH 失败），profile 依赖更新到 `github:...#2d9a471d069319d78e38f5ad042d443169cab33a`，安装版本 1.3.5。页面重载显示「已是最新 · v1.3.5」；同源 `GET personal-agent/state` 返回 `health.hostVersion === '1.3.5'` 与 `pluginUpdate` 功能；单独日志中 `domain 'personal_agent' is closed` 次数 **0**。所有状态变化与浏览器截图都来自真实 DSH pluginManager 和真实页面，不使用 mock。
+5. **本地 `link:` 源码安装**：隔离 DSH web 加载当前 checkout 时，详情页出现更新控件且检查可用；源码链接不满足自更新条件（单元测试覆盖 `LOCAL_LINK`、不调用 mutator）。检查在新 tag 尚未发布时显示当前版本，不误报。
+
+### 本地自动检查（v1.3.5）
+
+- `npm test`：**44/44 通过**（新增 8 项 updater 测试：SemVer 与 peeled tag、来源识别、缓存与状态、原生 `updateBundle` git/registry、未固定源迁移与恢复、失败诊断/restart-required、检查错误）。
+- `npm run check`：通过（版本一致、许可证/源码头、7 工具、96 帧、像素生成、插件更新 slot/action 断言）。
+- `npm pack --dry-run`：141 个文件，约 **1.16 MiB**（解压约 **1.59 MiB**），无缓存目录。
+- 测试结束后停止隔离 DSH/Chrome，清理 `.tmp` 测试 profile、日志与截图；未改动用户真实 desktop profile 或真实账本。验证用的 v1.3.0–v1.3.4 仅为标签；用户应从 v1.3.5 开始。
 
 ## 1.2.0：把「栗团」重新设计为原创像素风星耳兔
 
