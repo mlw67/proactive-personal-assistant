@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2 — 2026-12-25
+
+- 修复实时自更新完成后的旧实例收尾：`plugin_update_apply` 成功后不再在已释放的 storage domain 上调用 `publishMascot()`，避免日志出现 `DomainError: domain 'personal_agent' is closed`；新版本已加载并报告当前版本。
+- 验证 v1.3.1（固定 Git 安装）再次通过原生 `pluginManager.updateBundle` 升级到 v1.3.2；与 v1.3.0 非固定安装的迁移路径一起完成端到端检查。
+
 ## 1.3.1 — 2026-12-25
 
 - 插件页直接更新功能的验证版本：用 v1.3.0 从 GitHub 非固定安装升级到 v1.3.1，验证在 Personal Agent 的 DSH 插件详情页点击「更新到 v1.3.1」→ 确认 → 由插件管理器卸载旧版并安装固定提交的新版本。
