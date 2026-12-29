@@ -6,7 +6,7 @@
 
 ![主动式Personal agent 助理：小芽与任务、提醒、待拍板卡片相连](docs/preview.svg)
 
-![DeepSeek Harness 0.3.0-rc.4](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.4-2F866D) ![零构建安装](https://img.shields.io/badge/install-zero--build-7AD6B9) ![MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-5B8DEF)
+![DeepSeek Harness 0.4.0-rc.1](https://img.shields.io/badge/DeepSeek%20Harness-0.4.0--rc.1-2F866D) ![零构建安装](https://img.shields.io/badge/install-zero--build-7AD6B9) ![MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-5B8DEF)
 
 English overview: [README.en.md](README.en.md)
 
@@ -129,7 +129,7 @@ English overview: [README.en.md](README.en.md)
 
 ### 环境要求
 
-- **DeepSeek Harness Desktop 0.3.0-rc.4**（当前适配与验证版本；清单声明 `engines.dsh: ^0.3.0-rc.4`）
+- **DeepSeek Harness Desktop 0.4.0-rc.1**（当前适配与验证版本；清单声明 `engines.dsh: ^0.4.0-rc.1`）
 - 可选小精灵：Python 3.9+，并自带 Tkinter（Windows 官方 Python 安装包默认包含）
 
 安装**不需要**运行 `npm install`、构建前端、安装 Python 包或配置模型 API Key。助理复用 DSH 当前账号、模型和权限。
@@ -165,8 +165,9 @@ English overview: [README.en.md](README.en.md)
    - 发现新版本时点「更新到 vX.Y.Z」，在确认框中点「立即更新」。
    - 更新交给 DSH 自己的插件管理器：卸下旧版、安装新 release、重新加载；安装失败会尝试恢复旧版。已固定提交的 Git 或 registry 安装走 DSH 原生 `updateBundle`；旧的未固定 `github:owner/repo` 安装会先自动迁移成固定提交的安装，之后使用原生更新路径。本地 `link:` 源码安装会提示不能一键更新。
    - 页面会提示需要刷新或**完全退出并重新打开 DeepSeek Harness**。如果提示需要重启（例如 Host 未启用热重载），请务必完全退出后重开，而不是只刷新页面。
-2. **只使用过 v1.0.4 或更早版本的用户需要最后手动更新一次到 v1.3.5（或更新的版本）**，因为这些旧版里还没有这个按钮：在 **添加插件** 粘贴 GitHub 地址重新安装（若没有更新按钮，先移除旧版再重新添加）；移除插件不会删除 `personal_agent` 本地账本，如界面询问请选择保留。装上带此功能的版本并重启后，之后都可以在插件详情页直接更新。
-3. 更新后在 **设置** 中确认版本号为 `1.3.5`。如果界面比运行中的 Host 新，页面顶部会显示完全重启的提示；旧 Host 的其他症状还包括 `未知操作: mascot_start`，或托盘/产物块还是旧界面。
+2. **只使用过 v1.0.4 或更早版本、或当前仍显示 v1.3.5 不兼容的用户，需要最后手动更新一次到 v1.4.0（或更新的版本）**：在 **添加插件** 粘贴 GitHub 地址重新安装（若没有更新按钮，先移除旧版再重新添加）；移除插件不会删除 `personal_agent` 本地账本，如界面询问请选择保留。装上带此功能的版本并重启后，之后都可以在插件详情页直接更新。
+3. **从 DSH 0.3.x 升级到 0.4.0-rc.1 后出现 `dsh-proactive-personal-assistant@1.3.5 与 DSH 0.4.0-rc.1 不兼容（要求 engines.dsh ^0.3.0-rc.4）`**：这是旧插件的兼容声明，同时 DSH 0.4 移除了 `Workspace.path`；请安装 **v1.4.0**。如果插件详情页还能打开，可用「更新到 v1.4.0」；若插件已被跳过、更新按钮不可用，就按上一条从 **添加插件** 重新安装 v1.4.0，然后**完全退出并重新打开 DSH**。
+4. 更新后在 **设置** 中确认版本号为 `1.4.0`。如果界面比运行中的 Host 新，页面顶部会显示完全重启的提示；旧 Host 的其他症状还包括 `未知操作: mascot_start`，或托盘/产物块还是旧界面。
 
 > 更新检查只读取 GitHub 标签。若网络不可用，页面会显示「暂时无法连接 GitHub 检查更新」，不影响任务、提醒、产物预览和其他本地功能；你仍可按上面的手动方式重装。
 
@@ -337,7 +338,7 @@ node scripts/check-package.mjs
 
 ## 兼容性与已知限制
 
-- 当前面向 **DeepSeek Harness 0.3.0-rc.4 Desktop**。DSH 处于快速迭代期，未来 API 变化可能需要适配；请以实际 DSH 版本的插件管理加载结果为准。
+- 当前面向 **DeepSeek Harness 0.4.0-rc.1 Desktop**（v1.4.0 起；v1.3.5 及更早版本面向 0.3.x）。DSH 处于快速迭代期，未来 API 变化可能需要适配；请以实际 DSH 版本的插件管理加载结果为准。
 - **DSH 宿主必须运行**，主动推进和提醒依赖其后台节拍；DSH 关闭后停止，重新打开会恢复账本并按当前状态继续。
 - 同一时刻全局只运行一个自动轮次，只维护一个专属助理会话。
 - 轮次预算不是费用硬上限；单轮内模型可消耗更多工具调用与子代理额度。请配合 DSH 的配额与权限。

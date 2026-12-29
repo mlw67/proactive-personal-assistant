@@ -16,6 +16,7 @@ npm run check
 - `tests/threads.test.mjs`：任务/提醒上下文前缀的生成与解析、标题含 ` · `、旧版任务前缀与普通聊天消息兼容。
 - `tests/artifacts.test.mjs`：用真实 XLSX fixture 测试多工作表、日期/布尔/换行单元格解析；PDF 只读 data URL 预览；文本预览/保存/冲突保护、二进制不可直接编辑、缺失文件与路径解析。
 - `tests/updater.test.mjs`：稳定 SemVer 比较与注记标签 `^{}` peeled 提交选择；GitHub 源识别；更新检查缓存、可用/本地链接/管理器缺失状态；原生 `updateBundle` 对 Git / registry 的调用、旧未固定源移除→固定提交安装及失败恢复；失败诊断、restart-required 与网络错误结构。
+- `tests/workspace-dir.test.mjs`：DSH 0.4 的 Workspace 没有 `path` 时，从 `workspaceRegistry.environments.mainDirectory(defaultEnvironmentId)` 读取主目录；覆盖跳过不可读环境、旧 `workspace.path` 回退、缺失/抛错 registry。
 - `tests/client.test.mjs`：用假的 React 与模块加载器执行浏览器入口，确认 id 与包名一致、注入 sidebar/main/plugin-detail 三个 slot、词典有 `zh`/`en`、静态与动态文案键在两种语言都存在；并用假 React 树检查 Markdown 的加粗、删除线、高亮、红绿强调、列表、表格、安全链接、拒绝危险协议与原始 HTML 不注入。它不声称已完成真实浏览器渲染。
 - `scripts/check-package.mjs`：manifest、版本一致、许可证/源码头、导出、bundle patch、包文件覆盖、locale、详情图/图标尺寸与静态约束、`sprout`/`datawhale`/`lituan` 各 4×8 帧、Lituan 像素生成器 NEAREST 约束、设置页内嵌图标与文件字节一致、非标准库依赖、无原项目领域内容。
 
@@ -23,12 +24,14 @@ Node 内置的 `node:test` 不提供浏览器 DOM；渲染层的实际外观与�
 
 ## 2. 开发时的依赖与边界
 
-运行时在 DSH 的 profile 环境里解析这些 peers（DSH 0.3.0-rc.4 自带）：
+运行时在 DSH 的 profile 环境里解析这些 peers（DSH 0.4.0-rc.1 自带）：
 
 - `@deepseek-ai/dsh-storage-domain`
 - `@deepseek-ai/dsh-tools`
 - `@deepseek-ai/schemastery`
 - `zod` 4.6.6
+
+`engines.dsh` 声明 `^0.4.0-rc.1`，peerDependencies 声明 `dsh-storage-domain` / `dsh-tools` `^0.4.0-rc.1`、`schemastery` `~3.21.0`。从 0.3.x 升级时已按 DSH `v0.4.0-alpha.1/workspace-environment` 指南将 `Workspace.path` 改为默认环境主目录；`v0.3.0-rc.4`、`v0.4.0-alpha.2`、`v0.4.0-alpha.3` 的其他指南项（agent factory、timer、tool registry selector、workspace client environments、LLM type map）不涉及本插件实际使用的服务面；`ctx.agents.get`、`ctx.sessionController`、`ctx.systemPrompt.section`、`ctx.get('sessionQuery').readSurface`、`ctx.get('pluginManager')` 已按 0.4.0-rc.1 运行时契约实测。
 
 `package.json` 声明 peers，不打包 DSH 本体，也不复制 React。普通 Node 从仓库根直接 `import('./lib/schema.js')` 找不到这些包是正常的：Host loader 会在 DSH 运行时解析。想本地跑 schema/工具构建检查，可以在仓库下建一次性的 `node_modules` 测试桩或让测试环境提供这些包；**不要把这些桩提交，也不要让它们覆盖用户 profile 中的真实依赖**。仓库的 `.gitignore` 忽略 `node_modules/`。
 
@@ -40,7 +43,8 @@ Node 内置的 `node:test` 不提供浏览器 DOM；渲染层的实际外观与�
 
 ### 装载
 
-- [ ] 在 DSH 0.3.0-rc.4 的 **Plugins → Add plugin** 选择仓库根；插件管理器显示 `主动式Personal agent 助理` / `Proactive personal agent assistant`、正确描述、图标与详情图（中英分别检查）。
+- [ ] 在 DSH 0.4.0-rc.1 的 **Plugins → Add plugin** 选择仓库根；插件管理器显示 `主动式Personal agent 助理` / `Proactive personal agent assistant`、正确描述、图标与详情图（中英分别检查）。
+- [ ] 升级兼容：从 0.3.x 迁移后的 workspace registry（版本 3、只有 `defaultEnvironmentId` 和 `environments`，没有 `workspace.path`）下，日志 `[personal-agent] ready; workspace=...` 必须等于第一项工作区的默认环境主目录；若显式配置 `workspaceDir` 则以其为准。旧版 `v1.3.5` 的 `engines.dsh: ^0.3.0-rc.4` 在 0.4.0-rc.1 被拒后，安装 `v1.4.0` 可重新装载。
 - [ ] 插件行启用；`personal-agent` 没有加载错误；存储域 `personal_agent` 打开。
 - [ ] 左侧栏出现 **Personal Agent**；`sidebar.panellist` id 与 `main` key 都是 `personal-agent`。
 - [ ] 新会话 `Personal Agent · 主动助理` 出现，初始为空；其他会话的工具列表不包含 `pa_*`。

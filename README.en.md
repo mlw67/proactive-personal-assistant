@@ -8,7 +8,7 @@ A local-first, task-agnostic personal agent framework for **DeepSeek Harness (DS
 
 ![Little Sprout connected to task, reminder and decision cards](docs/preview.svg)
 
-Compatible with **DSH Desktop 0.3.0-rc.4**. The framework ships with an **empty ledger**: there are no sample tasks, projects, domains or personal defaults.
+Compatible with **DSH Desktop 0.4.0-rc.1**. The framework ships with an **empty ledger**: there are no sample tasks, projects, domains or personal defaults.
 
 ## What it does
 
@@ -63,8 +63,9 @@ To uninstall, disable or remove the plugin in Plugins; stop the mascot with `mas
    - When a newer version is offered, click **Update to vX.Y.Z**, then **Update now** in the confirmation dialog.
    - DSH Plugin Manager removes the old version, installs the new release, reloads, and attempts rollback if installation fails. Pinned Git and registry installs use native `updateBundle`. Older unpinned `github:owner/repo` installs are migrated automatically to a commit-pinned install and use the native path afterwards. Linked local source checkouts are clearly reported as not self-updatable.
    - Follow any prompt to refresh or **fully quit and reopen DeepSeek Harness**, especially when a restart is reported (for example when Host HMR is unavailable). A page refresh alone is not enough to load Host code.
-2. **Users still on v1.0.4 or earlier must manually update to v1.3.5 (or newer) one last time**, because those builds do not contain this button: re-add the GitHub URL in **Add plugin** (or remove the old version first if no update action exists). Removing it does not delete the `personal_agent` ledger; keep the data if asked. After a build with this feature is installed and restarted, future updates are available directly from the bundle detail page.
-3. After updating, confirm that Settings shows version `1.3.5`. If the UI is newer than the running Host, the top banner asks for a full restart; other old-Host symptoms include `未知操作: mascot_start` or the old artifact view.
+2. **Users still on v1.0.4 or earlier, or currently blocked as v1.3.5, must manually update to v1.4.0 (or newer) one last time**: re-add the GitHub URL in **Add plugin** (or remove the old version first if no update action exists). Removing it does not delete the `personal_agent` ledger; keep the data if asked. After a build with this feature is installed and restarted, future updates are available directly from the bundle detail page.
+3. **After upgrading DSH 0.3.x to 0.4.0-rc.1, an error like `dsh-proactive-personal-assistant@1.3.5` is incompatible with DSH 0.4.0-rc.1 (requires `engines.dsh ^0.3.0-rc.4`)**: that is the old plugin's compatibility declaration, and DSH 0.4 also removed `Workspace.path`; install **v1.4.0**. If the plugin detail page still opens, use **Update to v1.4.0**. If the plugin was skipped and no update control is available, reinstall v1.4.0 from **Add plugin** as above, then **fully quit and reopen DSH**.
+4. After updating, confirm that Settings shows version `1.4.0`. If the UI is newer than the running Host, the top banner asks for a full restart; other old-Host symptoms include `未知操作: mascot_start` or the old artifact view.
 
 > Update checks only read GitHub tags. If the network is unavailable the page reports that it cannot reach GitHub; tasks, reminders and artifact previews keep working, and you can still reinstall manually as above.
 
@@ -124,7 +125,7 @@ Advanced users may set `workspaceDir`, `tickMs`, `mascotStatePath` and initial v
 - Task drafting requires a configured DSH default model; if no model is available it returns a clear error and creates nothing.
 - The mascot is fully verified on Windows; on other systems Tk behaviour and focus/open fallbacks depend on the desktop environment.
 - Starting or switching the mascot from the workbench requires local Python 3.9+ with Tkinter. The plugin only stops the process recorded in its own `mascot.pid`. The Datawhale name and character belong to their respective rights holder; follow their brand guidance.
-- Compatible with DSH Desktop 0.3.0-rc.4; rapid harness changes may require updates.
+- Compatible with DSH Desktop 0.4.0-rc.1 (v1.4.0 and newer; v1.3.5 and earlier target DSH 0.3.x); rapid harness changes may require updates.
 
 ## Development
 

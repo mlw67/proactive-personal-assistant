@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 — 2026-12-29
+
+- **适配 DSH 0.4.0-rc.1**：`engines.dsh` 更新为 `^0.4.0-rc.1`，peerDependencies 同步为 DSH 0.4 的 `@deepseek-ai/dsh-storage-domain` / `@deepseek-ai/dsh-tools`（`^0.4.0-rc.1`）与 `@deepseek-ai/schemastery`（`~3.21.0`）。修复升级后「dsh-proactive-personal-assistant@1.3.5 与 DSH 0.4.0-rc.1 不兼容（要求 engines.dsh ^0.3.0-rc.4）」的装载拒绝。
+- **工作区环境 API 迁移**：DSH 0.4 移除了 `Workspace.path`，改为 `workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)`。新增 `lib/workspace-dir.js` 从默认环境读取工作区主目录，兼容旧 `workspace.path` 回退；`lib/plugin.js` 的默认 `workspaceDir` 选择改用新 API。旧账本与旧任务数据不迁移、不改写。
+- 新增 `tests/workspace-dir.test.mjs`：覆盖 DSH 0.4 无 `path` 的 Workspace、环境主目录、跳过不可读 workspace、旧 `workspace.path` 回退与缺失 registry；`npm test` 现为 47 项。
+- 在真实 DSH 0.4.0-rc.1（`health.hostVersion` / Runtime 均确认）隔离 profile 中验证：插件加载、`[personal-agent] ready`、默认工作区从新 Environment 记录解析、专属助理会话创建、状态/任务/设置动作、上下文消息入队与转录读取、更新检查均正常。
+- 升级提示：DSH 0.4 会跳过旧 v1.3.5，因此旧版里的插件内更新按钮不可用；请通过 Plugins → 添加插件粘贴 GitHub 地址重装 v1.4.0（或若详情页仍可打开则用「更新到 v1.4.0」），然后完全退出并重新打开 DSH。之后继续使用插件内直接更新。
+
 ## 1.3.5 — 2026-12-25
 
 - 首个公开发布的 v1.3 系列版本。验证：从固定 HTTPS 提交安装的 v1.3.4，在 DSH Plugins 详情页点「检查更新」→「更新到 v1.3.5」→ 确认后，经 DSH 原生 `pluginManager.updateBundle` 用显式 HTTPS 的固定提交 spec 成功更新，pnpm 从 GitHub 拉取新提交不再走 SSH；无需 SSH key。页面重载为 v1.3.5，日志没有旧实例关闭 storage domain 的报错。

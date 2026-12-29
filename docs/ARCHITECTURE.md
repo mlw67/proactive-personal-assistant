@@ -197,7 +197,7 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 
 | 字段 | 默认 | 说明 |
 | --- | --- | --- |
-| `workspaceDir` | `""` | 留空用 DSH 工作区列表第一项；否则使用绝对路径 |
+| `workspaceDir` | `""` | 留空用 DSH 工作区列表第一项的主目录（0.4 从默认环境读取）；否则使用绝对路径 |
 | `tickMs` | `15000` | 后台节拍，最小钳制 1000ms；只影响确定性规则与自动轮询频率 |
 | `mascotStatePath` | `""` | 留空 `~/.personal-agent/mascot-state.json`；相对路径相对该目录 |
 | `maxWakesPerDay` | 8 | 1–50 |
@@ -215,6 +215,8 @@ Optional mascot/mascot.py            ~/.personal-agent/mascot-state.json
 上述数值/布尔设置也是工作台「设置」中的可改字段，存入 `global.settings` 后立即生效；超出范围的值被钳制，非数字被拒绝，`mascotTheme` 只接受 `sprout` / `datawhale` / `lituan`。**配置值只用于首次初始化**（`engine.initialize`）。之后修改界面设置会持久覆盖，不会因重载被配置改回。`workspaceDir`、`tickMs`、`mascotStatePath` 属于装载层，不存为运行时可改字段。
 
 默认工作区选择的理由：插件是 profile 级安装，本身不属于某个用户任务；DSH 的 workspace registry 列出了用户的当前工作区，若配置没写死，取第一项更符合「刚安装就能用」的目的。需要精确控制时请写 `workspaceDir`。
+
+**DSH 0.4 工作区环境**：DSH 0.4 将 `workspace` 存储域升到版本 3，移除了 `Workspace.path`，目录放在该 workspace 的 `defaultEnvironmentId` 对应环境资源中。`lib/workspace-dir.js` 的 `firstWorkspaceDirectory(registry)` 对每个 workspace 调用 `registry.environments.mainDirectory(workspace.defaultEnvironmentId)`，取第一个可读的主目录；对旧版记录才回退读取 `workspace.path`。`lib/plugin.js` 的 `resolveWorkspaceDir` 优先使用显式配置，其次调用该 helper，最后才回退 `process.cwd()`；插件只读 workspace registry，不修改 DSH 的 `workspace.json`。DSH 0.4 的 `sessionController.create` 仍接受 `{ workspaceId, agentPreset: 'standard' }`，现有 `resolveByPath` 也继续工作。
 
 ## 9. 为什么 Token 足迹小
 

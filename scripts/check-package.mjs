@@ -21,7 +21,10 @@ assert.equal(pkg.dsh.client.platform, 'web')
 assert.equal(pkg.exports['.'], './index.js')
 assert.equal(pkg.exports['./client'], './client.js')
 assert.equal(pkg.exports['./icon'], './icon.svg')
-assert.match(pkg.engines.dsh, /\^0\.3\.0-rc\.4/)
+assert.equal(pkg.engines.dsh, '^0.4.0-rc.1')
+assert.equal(pkg.peerDependencies['@deepseek-ai/dsh-storage-domain'], '^0.4.0-rc.1')
+assert.equal(pkg.peerDependencies['@deepseek-ai/dsh-tools'], '^0.4.0-rc.1')
+assert.equal(pkg.peerDependencies['@deepseek-ai/schemastery'], '~3.21.0')
 for (const file of ['index.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'README.md', 'README.en.md', 'LICENSE']) {
   assert.equal(await exists(file), true, `missing ${file}`)
 }
@@ -29,11 +32,14 @@ const licenseText = await read('LICENSE')
 assert.match(licenseText, /^Mozilla Public License Version 2\.0/)
 assert.match(licenseText, /Exhibit A - Source Code Form License Notice/)
 assert.match(licenseText, /Exhibit B - "Incompatible With Secondary Licenses" Notice/)
-for (const sourceFile of ['client.js', 'index.js', 'lib/engine.js', 'lib/plugin.js', 'lib/schema.js', 'lib/tools.js', 'lib/briefs.js', 'lib/mascot-control.js', 'lib/task-draft.js', 'lib/threads.js', 'lib/artifacts.js', 'lib/updater.js', 'mascot/mascot.py', 'scripts/build_mascot_assets.py', 'scripts/lituan_pixel.py']) {
+for (const sourceFile of ['client.js', 'index.js', 'lib/engine.js', 'lib/plugin.js', 'lib/schema.js', 'lib/tools.js', 'lib/briefs.js', 'lib/mascot-control.js', 'lib/task-draft.js', 'lib/threads.js', 'lib/artifacts.js', 'lib/updater.js', 'lib/workspace-dir.js', 'mascot/mascot.py', 'scripts/build_mascot_assets.py', 'scripts/lituan_pixel.py']) {
   const sourceText = await read(sourceFile)
   assert.ok(sourceText.includes('Mozilla Public'), `${sourceFile} must carry the MPL source-form notice`)
   assert.ok(sourceText.includes('https://mozilla.org/MPL/2.0/'), `${sourceFile} must include the MPL notice URL`)
 }
+const pluginSource = await read('lib/plugin.js')
+assert.match(pluginSource, /firstWorkspaceDirectory\(ctx\.workspaceRegistry\)/, 'plugin must resolve workspace directories through DSH 0.4 environments')
+assert.doesNotMatch(pluginSource, /workspace\.path/, 'DSH 0.4 removed Workspace.path')
 assert.match(await read('README.md'), /MPL-2\.0/)
 assert.match(await read('README.en.md'), /MPL-2\.0/)
 for (const folder of ['lib', 'locale', 'docs', 'mascot', 'tests']) {
